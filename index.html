@@ -188,7 +188,113 @@
   }
   </script>
   <script type="module">
-    // Task 2 onwards fills this
+    import * as THREE from 'three';
+
+    // ---- 渲染器 ----
+    const renderer = new THREE.WebGLRenderer({
+      canvas: document.getElementById('three-canvas'),
+      alpha: true,
+      antialias: true,
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+
+    // ---- 场景 ----
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#f4f6fa');
+    scene.fog = new THREE.Fog('#f4f6fa', 8, 35);
+
+    // ---- 相机 ----
+    const camera = new THREE.PerspectiveCamera(
+      50,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 0.5, 8);
+    camera.lookAt(0, 0, 0);
+
+    // ---- 响应式 ----
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // ---- 环境光：冷珍珠白基调 ----
+    const ambientLight = new THREE.AmbientLight('#f4f6fa', 1.8);
+    scene.add(ambientLight);
+
+    // ---- 半球光：天顶冰蓝白 → 地面冷灰白 ----
+    const hemiLight = new THREE.HemisphereLight('#e8f0ff', '#eceef2', 1.2);
+    scene.add(hemiLight);
+
+    // ---- 点光源：全局鼠标光源 ----
+    const pointLight = new THREE.PointLight('#fafcff', 80, 12, 1.5);
+    pointLight.position.set(0, 2, 5);
+    scene.add(pointLight);
+
+    // 小辅助点光源（加深立体感）
+    const fillLight = new THREE.PointLight('#e8f0ff', 15, 8, 2);
+    fillLight.position.set(-3, -1, 3);
+    scene.add(fillLight);
+
+    // ---- 环境贴图（transmission材质必需） ----
+    const pmremGenerator = new THREE.PMREMGenerator(renderer);
+    pmremGenerator.compileEquirectangularShader();
+
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color('#f4f6fa');
+    const envMap = pmremGenerator.fromScene(envScene, 0.04).texture;
+    scene.environment = envMap;
+    envScene.background = null;
+
+    // ---- 冰块材质 ----
+    const iceMaterial = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color('#f8faff'),
+      roughness: 0.12,
+      metalness: 0.0,
+      transmission: 0.85,
+      thickness: 1.5,
+      ior: 1.31,
+      specularIntensity: 0.8,
+      clearcoat: 0.1,
+      clearcoatRoughness: 0.1,
+      envMapIntensity: 0.6,
+      transparent: true,
+      opacity: 0.92,
+    });
+
+    // ---- 冰块数据定义 ----
+    const blockDefs = [
+      { id: 'main',  w: 2.8, h: 1.8, d: 0.5,  x: -1.2, y: -0.3, z: -1.5 },
+      { id: 'status', w: 1.5, h: 1.0, d: 0.4, x: 1.6,  y: 0.8,  z: 0.5 },
+      { id: 'plan',  w: 1.5, h: 1.0, d: 0.4,  x: -0.0, y: 0.6,  z: 0.3 },
+      { id: 'tags',  w: 1.5, h: 0.85, d: 0.35, x: 1.2,  y: -1.0, z: -1.0 },
+    ];
+
+    const blocks = [];
+
+    blockDefs.forEach(def => {
+      const geo = new THREE.BoxGeometry(def.w, def.h, def.d, 4, 4, 4);
+      const mesh = new THREE.Mesh(geo, iceMaterial.clone());
+      mesh.position.set(def.x, def.y, def.z);
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      mesh.userData = { id: def.id, w: def.w, h: def.h, d: def.d };
+      scene.add(mesh);
+      blocks.push(mesh);
+    });
+
+    // ---- 渲染循环 ----
+    function animate() {
+      requestAnimationFrame(animate);
+      renderer.render(scene, camera);
+    }
+    animate();
   </script>
 </body>
 </html>
