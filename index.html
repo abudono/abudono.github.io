@@ -329,10 +329,16 @@
       camera.position.y += (targetCamY - camera.position.y) * 0.05;
       camera.lookAt(0, 0, 0);
 
+      // ---- 粒子动画 ----
+      particles.rotation.y += 0.0003;
+      particles.rotation.x += 0.0002;
+      particles.material.opacity = 0.3 + (pointLight.intensity / 80) * 0.3;
+
       renderer.render(scene, camera);
 
       // ---- 文字 overlay 更新 (Task 9) ----
       updateLabels();
+      updatePrismDispersions();
     }
 
     // ---- 文字 overlay 映射 ----
@@ -367,6 +373,146 @@
         label.style.opacity = onScreen ? '1' : '0';
       });
     }
+
+    // ---- 棱镜色散纹理生成 ----
+    function createPrismTexture() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = 32;
+      const ctx = canvas.getContext('2d');
+
+      const gradient = ctx.createLinearGradient(0, 0, size, 0);
+      gradient.addColorStop(0,    '#ff5040');
+      gradient.addColorStop(0.17, '#ff9040');
+      gradient.addColorStop(0.33, '#ffe040');
+      gradient.addColorStop(0.5,  '#40e880');
+      gradient.addColorStop(0.67, '#40c0ff');
+      gradient.addColorStop(0.83, '#6050ff');
+      gradient.addColorStop(1,    '#c040ff');
+
+      ctx.fillStyle = 'transparent';
+      ctx.fillRect(0, 0, size, 32);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 0.5;
+
+      // R通道偏移右
+      ctx.fillStyle = gradient;
+      ctx.fillRect(3, 0, size, 32);
+      // G通道居中
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, size, 32);
+      // B通道偏移左
+      ctx.fillStyle = gradient;
+      ctx.fillRect(-3, 0, size, 32);
+
+      ctx.restore();
+      return canvas.toDataURL();
+    }
+
+    const prismTextureUrl = createPrismTexture();
+
+    // CSS注入棱镜光谱样式
+    const prismStyleEl = document.createElement('style');
+    prismStyleEl.textContent = `
+      .prism-dispersion {
+        width: var(--pw, 200px);
+        height: var(--ph, 6px);
+        background: url(${prismTextureUrl}) repeat-x;
+        background-size: auto 100%;
+        border-radius: 3px;
+        filter: blur(2px);
+        mix-blend-mode: screen;
+      }
+    `;
+    document.head.appendChild(prismStyleEl);
+
+    // ---- 棱镜色散 overlay 映射 ----
+    const prismEls = {
+      main: document.getElementById('prism-main'),
+      status: document.getElementById('prism-status'),
+      plan: document.getElementById('prism-plan'),
+      tags: document.getElementById('prism-tags'),
+    };
+
+    function updatePrismDispersions() {
+      const halfW = window.innerWidth / 2;
+      const halfH = window.innerHeight / 2;
+
+      blocks.forEach(block => {
+        const id = block.userData.id;
+        const el = prismEls[id];
+        if (!el) return;
+
+        const worldPos = new THREE.Vector3();
+        block.getWorldPosition(worldPos);
+        const lightWorldPos = new THREE.Vector3();
+        pointLight.getWorldPosition(lightWorldPos);
+
+        const dist = worldPos.distanceTo(lightWorldPos);
+        const maxDist = 6;
+        const influence = Math.max(0, 1 - dist / maxDist);
+
+        if (influence < 0.05) {
+          el.style.opacity = '0';
+          return;
+        }
+
+        const dx = lightWorldPos.x - worldPos.x;
+        const dy = lightWorldPos.y - worldPos.y;
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+        const edgeOffset = block.userData.w * 0.55;
+        const edgeX = worldPos.x - Math.cos(Math.atan2(dy, dx)) * edgeOffset;
+        const edgeY = worldPos.y - Math.sin(Math.atan2(dy, dx)) * edgeOffset * 0.6;
+        const edgeZ = worldPos.z;
+
+        const screenPos = new THREE.Vector3(edgeX, edgeY, edgeZ).project(camera);
+        const sx = (screenPos.x * halfW) + halfW;
+        const sy = -(screenPos.y * halfH) + halfH;
+
+        const blockW = block.userData.w;
+        const pxWidth = blockW * 80;
+
+        el.style.setProperty('--pw', pxWidth + 'px');
+        el.style.setProperty('--ph', (4 + influence * 4) + 'px');
+        el.style.left = sx + 'px';
+        el.style.top = sy + 'px';
+        el.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+        el.style.opacity = (influence * 0.7).toFixed(2);
+      });
+    }
+
+    // ---- 粒子系统 ----
+    const particlesGeo = new THREE.BufferGeometry();
+    const particleCount = 40;
+    const positions = new Float32Array(particleCount * 3);
+    const sizes = new Float32Array(particleCount);
+
+    for (let i = 0; i < particleCount; i++) {
+      positions[i * 3] = (Math.random() - 0.5) * 12;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 2;
+      sizes[i] = Math.random() * 0.04 + 0.01;
+    }
+
+    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    particlesGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+    const particlesMat = new THREE.PointsMaterial({
+      color: '#ffffff',
+      size: 0.04,
+      transparent: true,
+      opacity: 0.5,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      sizeAttenuation: true,
+    });
+
+    const particles = new THREE.Points(particlesGeo, particlesMat);
+    scene.add(particles);
 
     // ---- GSAP 入场动画 ----
     // 入场前隐藏文字overlay
