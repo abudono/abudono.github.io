@@ -581,6 +581,23 @@
     const particles = new THREE.Points(particlesGeo, particlesMat);
     scene.add(particles);
 
+    // ---- 移动端适配 ----
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    if (isMobile) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      camera.fov = 60;
+      camera.updateProjectionMatrix();
+      blocks.forEach(b => {
+        b.position.x *= 0.7;
+        b.position.y *= 0.7;
+      });
+      blockDefs.forEach(def => {
+        def.x *= 0.7;
+        def.y *= 0.7;
+      });
+    }
+
     // ---- GSAP 入场动画 ----
     // 入场前隐藏文字overlay
     Object.values(labelMap).forEach(el => { el.style.opacity = '0'; });
@@ -670,20 +687,6 @@
     });
 
     animate();
-
-    // ---- 移动端适配 ----
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
-
-    if (isMobile) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-      camera.fov = 60;
-      camera.updateProjectionMatrix();
-      // 调整冰块位置——更紧凑
-      blocks.forEach(b => {
-        b.position.x *= 0.7;
-        b.position.y *= 0.7;
-      });
-    }
 
     // ---- 页面可见性处理（节省资源） ----
     document.addEventListener('visibilitychange', () => {
