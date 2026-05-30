@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#060a14">
+<meta name="theme-color" content="#f4f6fa">
 <title>Ren</title>
 <meta name="description" content="Ren 的状态与入口。">
 <link rel="shortcut icon" href="./index/favicon.ico">
@@ -12,76 +12,71 @@
 <style>
   :root {
     --font: "YingHuaYunLuo","HarmonyOS Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    --bg-deep: #050a16;
-    --bg-mid: #0a1024;
-    --ice-bright: rgba(220,235,255,0.55);
-    --ice-mid: rgba(190,215,245,0.35);
-    --ice-deep: rgba(140,175,220,0.2);
-    --ice-edge: rgba(240,248,255,0.7);
-    --text-engrave: rgba(20,35,60,0.7);
-    --text-engrave-light: rgba(30,50,80,0.55);
+    --bg: #f4f6fa;
+    --bg-glow: #f8fafc;
+    --text: rgba(30,40,60,0.75);
+    --text-sub: rgba(40,50,70,0.45);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     background:
-      radial-gradient(ellipse at 30% 25%, #0d1a35 0%, transparent 65%),
-      radial-gradient(ellipse at 75% 60%, #0a1630 0%, transparent 55%),
-      radial-gradient(ellipse at 50% 80%, #060d20 0%, transparent 50%),
-      #050a16;
+      radial-gradient(ellipse at 25% 20%, #fafcfe 0%, transparent 60%),
+      radial-gradient(ellipse at 75% 60%, #f0f4f8 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 85%, #eef2f6 0%, transparent 50%),
+      #f4f6fa;
     font-family: var(--font);
-    color: #d0d8f0;
+    color: var(--text);
     min-height: 100vh;
     overflow: hidden;
     letter-spacing: 0.04em;
     cursor: none;
   }
 
-  /* ============ 全局光 ============ */
+  /* ============ 光源 ============ */
   .key-light {
     position: fixed;
-    width: 500px;
-    height: 500px;
+    width: 450px;
+    height: 450px;
     border-radius: 50%;
     pointer-events: none;
     z-index: 0;
     transform: translate(-50%, -50%);
     background: radial-gradient(circle,
-      rgba(180,210,245,0.18) 0%,
-      rgba(140,180,225,0.06) 35%,
+      rgba(200,225,250,0.2) 0%,
+      rgba(180,210,240,0.06) 40%,
       transparent 70%
     );
-    mix-blend-mode: screen;
+    mix-blend-mode: multiply;
     opacity: 0;
     transition: opacity 0.5s ease;
   }
 
-  /* ============ 冰凉粒子 ============ */
+  /* ============ 冰晶粒子 ============ */
   .frost-particles {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 1;
-    opacity: 0.5;
   }
 
   .frost-particle {
     position: absolute;
     border-radius: 50%;
-    background: rgba(200,225,255,0.5);
+    background: rgba(140,190,230,0.35);
     animation: float-up linear infinite;
-    filter: blur(0.5px);
+    filter: blur(1px);
   }
 
   @keyframes float-up {
     0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
-    10%  { opacity: 1; }
-    90%  { opacity: 0.6; }
+    10%  { opacity: 0.7; }
+    85%  { opacity: 0.4; }
     100% { transform: translateY(-105vh) translateX(var(--drift, 20px)) scale(0.3); opacity: 0; }
   }
 
-  /* ============ 冰块容器 ============ */
+  /* ============ 场景 ============ */
   .ice-stage {
     position: fixed;
     inset: 0;
@@ -89,60 +84,62 @@
     z-index: 2;
   }
 
-  /* ============ 巨型主冰块 — 溢出左上角 ============ */
+  /* ============ 巨型主冰块 — 左上角溢出 ============ */
   .ice-megalith {
     position: absolute;
-    top: -120px;
-    left: -160px;
-    width: 820px;
-    height: 700px;
-    border-radius: 30% 25% 28% 32% / 28% 35% 30% 33%;
-    transform: rotate(-6deg);
-    /* 冰材质层叠 */
+    top: -100px;
+    left: -140px;
+    width: 780px;
+    height: 660px;
+    border-radius: 28% 26% 30% 24% / 25% 32% 28% 34%;
+    transform: rotate(-5deg);
+    /* 蓝透冰材质 */
     background:
-      /* 内部光散射 */
-      radial-gradient(ellipse at 55% 30%, rgba(220,240,255,0.35) 0%, transparent 55%),
-      radial-gradient(ellipse at 70% 55%, rgba(200,225,250,0.25) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 70%, rgba(160,200,235,0.18) 0%, transparent 45%),
-      radial-gradient(ellipse at 35% 45%, rgba(235,245,255,0.2) 0%, transparent 40%),
-      /* 冰面基底 */
-      linear-gradient(135deg,
-        rgba(210,235,252,0.5) 0%,
-        rgba(180,210,240,0.35) 25%,
-        rgba(200,225,248,0.42) 50%,
-        rgba(160,195,230,0.3) 75%,
-        rgba(185,215,242,0.38) 100%
+      /* 内部光折射 */
+      radial-gradient(ellipse at 58% 28%, rgba(180,215,245,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 65% 55%, rgba(160,200,240,0.18) 0%, transparent 48%),
+      radial-gradient(ellipse at 45% 65%, rgba(190,220,248,0.2) 0%, transparent 42%),
+      radial-gradient(ellipse at 35% 40%, rgba(210,235,252,0.15) 0%, transparent 38%),
+      /* 冰面蓝基底 */
+      linear-gradient(140deg,
+        rgba(190,218,245,0.35) 0%,
+        rgba(210,230,250,0.28) 30%,
+        rgba(180,210,242,0.32) 55%,
+        rgba(195,225,248,0.3) 75%,
+        rgba(175,205,238,0.33) 100%
       );
-    backdrop-filter: blur(18px) saturate(150%);
-    /* 冰面光泽高光边 */
+    backdrop-filter: blur(16px) saturate(130%);
+    /* 冰面厚边高光 */
     box-shadow:
-      inset 2px -2px 40px rgba(255,255,255,0.15),
-      inset -1px 1px 20px rgba(200,220,255,0.1),
-      /* 外侧发光边 */
-      3px -2px 0 rgba(230,242,255,0.5),
-      5px -3px 8px rgba(200,225,250,0.25),
-      /* 深度感 */
-      0 40px 80px rgba(0,0,0,0.4);
-    /* SVG frost滤镜叠加 */
-    filter: url(#ice-frost) drop-shadow(0 30px 60px rgba(0,0,20,0.5));
+      /* 内面柔光 */
+      inset 3px -3px 50px rgba(255,255,255,0.3),
+      inset -2px 2px 30px rgba(180,210,240,0.15),
+      /* 外侧冰棱边——亮白高光 */
+      4px -3px 0 rgba(220,238,255,0.55),
+      6px -5px 10px rgba(190,215,245,0.2),
+      -2px 3px 0 rgba(160,195,230,0.2),
+      /* 块阴影 */
+      0 30px 70px rgba(0,0,0,0.06);
+    filter: url(#ice-frost);
     transition: transform 0.1s ease-out;
     will-change: transform;
   }
 
-  /* 冰块上的高光折射光斑 */
+  /* 冰块高光面折射 */
   .ice-megalith::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     background:
-      radial-gradient(ellipse at 60% 25%, rgba(255,255,255,0.25) 0%, transparent 40%),
-      radial-gradient(ellipse at 72% 50%, rgba(220,240,255,0.15) 0%, transparent 50%),
-      radial-gradient(ellipse at 45% 65%, rgba(200,225,250,0.1) 0%, transparent 35%);
+      radial-gradient(ellipse at 62% 22%, rgba(255,255,255,0.35) 0%, transparent 35%),
+      radial-gradient(ellipse at 70% 50%, rgba(220,240,255,0.2) 0%, transparent 45%),
+      radial-gradient(ellipse at 42% 62%, rgba(200,225,248,0.15) 0%, transparent 40%);
     pointer-events: none;
+    z-index: 1;
   }
 
-  /* 冰块棱镜色散边缘 — 只在光源靠近时可见 */
+  /* 棱镜色散边 */
   .ice-megalith::after {
     content: "";
     position: absolute;
@@ -150,14 +147,14 @@
     border-radius: inherit;
     background: conic-gradient(
       from var(--prism-angle, 0deg),
-      rgba(255,80,60,0.4),
-      rgba(255,160,40,0.3),
-      rgba(255,230,40,0.3),
-      rgba(60,220,120,0.35),
-      rgba(40,160,255,0.4),
-      rgba(100,60,255,0.4),
-      rgba(255,40,180,0.3),
-      rgba(255,80,60,0.4)
+      rgba(255,70,50,0.45),
+      rgba(255,150,30,0.35),
+      rgba(255,220,30,0.35),
+      rgba(50,210,110,0.4),
+      rgba(30,150,255,0.45),
+      rgba(90,50,255,0.45),
+      rgba(255,30,170,0.35),
+      rgba(255,70,50,0.45)
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
     mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -166,35 +163,33 @@
     padding: 2px;
     filter: blur(1.5px);
     opacity: 0;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.35s ease;
     pointer-events: none;
-    z-index: 2;
+    z-index: 3;
   }
 
-  /* 光源靠近时棱镜色散显现 */
   .ice-stage.lit .ice-megalith::after { opacity: 0.7; }
 
-  /* ============ 主冰块上的雕刻文字 ============ */
+  /* ============ 主冰块文字 — 刻在冰面上 ============ */
   .megalith-text {
     position: absolute;
     top: 50%;
-    right: 8%;
-    transform: translateY(-50%) rotate(6deg);
+    right: 7%;
+    transform: translateY(-50%) rotate(5deg);
     text-align: right;
     z-index: 10;
     pointer-events: none;
-    max-width: 320px;
+    max-width: 300px;
   }
 
   .megalith-text .tagline {
     font-size: 10px;
     letter-spacing: 0.35em;
     margin-bottom: 10px;
-    /* 雕刻效果 */
-    color: var(--text-engrave);
+    color: rgba(30,45,65,0.45);
     text-shadow:
-      1px 1px 0 rgba(255,255,255,0.25),
-      -0.5px -0.5px 0 rgba(0,0,0,0.15);
+      1px 1px 0 rgba(255,255,255,0.35),
+      -0.5px -0.5px 0 rgba(0,0,0,0.06);
   }
 
   .megalith-text h1 {
@@ -203,68 +198,65 @@
     letter-spacing: 0.08em;
     line-height: 1.1;
     margin-bottom: 14px;
-    color: var(--text-engrave);
+    color: rgba(25,38,58,0.65);
     text-shadow:
-      2px 2px 0 rgba(255,255,255,0.3),
-      -1px -1px 0 rgba(0,0,0,0.12),
-      0 0 40px rgba(180,210,240,0.15);
+      2px 2px 0 rgba(255,255,255,0.4),
+      -0.5px -0.5px 0 rgba(0,0,0,0.08);
   }
 
   .megalith-text p {
     font-size: 13px;
     line-height: 1.7;
-    color: var(--text-engrave-light);
+    color: rgba(35,48,68,0.45);
     text-shadow:
-      0.5px 0.5px 0 rgba(255,255,255,0.18);
+      0.5px 0.5px 0 rgba(255,255,255,0.3);
   }
 
   /* ============ 右侧浮冰块 ============ */
   .ice-float {
     position: absolute;
-    border-radius: 20% 22% 18% 24% / 22% 18% 24% 20%;
+    border-radius: 22% 20% 19% 23% / 21% 18% 25% 20%;
     background:
-      radial-gradient(ellipse at 40% 25%, rgba(225,240,255,0.38) 0%, transparent 50%),
-      radial-gradient(ellipse at 60% 60%, rgba(200,225,248,0.28) 0%, transparent 45%),
-      linear-gradient(160deg,
-        rgba(215,238,252,0.45) 0%,
-        rgba(185,215,242,0.32) 35%,
-        rgba(200,228,250,0.4) 65%,
-        rgba(170,200,235,0.28) 100%
+      radial-gradient(ellipse at 38% 22%, rgba(195,225,248,0.3) 0%, transparent 48%),
+      radial-gradient(ellipse at 60% 58%, rgba(175,210,242,0.22) 0%, transparent 45%),
+      linear-gradient(155deg,
+        rgba(200,225,248,0.32) 0%,
+        rgba(215,235,252,0.26) 35%,
+        rgba(190,218,245,0.3) 65%,
+        rgba(205,230,250,0.27) 100%
       );
-    backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(125%);
     box-shadow:
-      inset 1px -1px 25px rgba(255,255,255,0.12),
-      2px -2px 0 rgba(225,240,255,0.45),
-      0 20px 50px rgba(0,0,0,0.35);
-    filter: url(#ice-frost) drop-shadow(0 15px 35px rgba(0,0,15,0.4));
+      inset 2px -2px 30px rgba(255,255,255,0.25),
+      3px -2px 0 rgba(215,235,252,0.5),
+      -1px 2px 0 rgba(155,195,230,0.2),
+      0 15px 40px rgba(0,0,0,0.05);
+    filter: url(#ice-frost);
   }
 
-  /* 浮冰块文字 */
   .ice-float-text {
     position: absolute;
     pointer-events: none;
     text-align: left;
-    padding: 18px 22px;
+    padding: 16px 20px;
   }
 
   .ice-float-text strong {
     display: block;
-    font-size: 10px;
+    font-size: 9px;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     font-weight: 400;
-    margin-bottom: 6px;
-    color: var(--text-engrave);
-    text-shadow:
-      0.5px 0.5px 0 rgba(255,255,255,0.2);
+    margin-bottom: 5px;
+    color: rgba(30,44,62,0.45);
+    text-shadow: 0.5px 0.5px 0 rgba(255,255,255,0.3);
   }
 
   .ice-float-text span {
     font-size: 11px;
     line-height: 1.5;
-    color: var(--text-engrave-light);
-    text-shadow:
-      0.3px 0.3px 0 rgba(255,255,255,0.12);
+    color: rgba(38,50,68,0.4);
+    text-shadow: 0.3px 0.3px 0 rgba(255,255,255,0.2);
   }
 
   .ice-float-text .pills {
@@ -277,63 +269,61 @@
   .ice-float-text .pill {
     padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.2);
+    border: 1px solid rgba(130,170,210,0.2);
     font-size: 10px;
-    color: var(--text-engrave-light);
-    background: rgba(255,255,255,0.1);
-    text-shadow: 0.5px 0.5px 0 rgba(255,255,255,0.15);
+    color: rgba(38,50,68,0.4);
+    background: rgba(200,225,248,0.2);
+    text-shadow: 0.3px 0.3px 0 rgba(255,255,255,0.2);
   }
 
   /* ---- 各浮冰块定位 ---- */
   .float-status {
-    right: -30px;
-    top: 18%;
-    width: 220px;
-    height: 130px;
+    right: -35px;
+    top: 16%;
+    width: 215px;
+    height: 125px;
     transform: rotate(4deg);
     animation: bob-status 5.5s ease-in-out infinite;
   }
 
   @keyframes bob-status {
     0%, 100% { transform: rotate(4deg) translateY(0) translateX(0); }
-    50% { transform: rotate(3deg) translateY(-18px) translateX(-6px); }
+    45% { transform: rotate(3deg) translateY(-20px) translateX(-8px); }
   }
 
   .float-plan {
-    right: -50px;
-    top: 42%;
-    width: 195px;
-    height: 120px;
+    right: -55px;
+    top: 40%;
+    width: 190px;
+    height: 115px;
     transform: rotate(-3deg);
     animation: bob-plan 6.2s ease-in-out infinite;
   }
 
   @keyframes bob-plan {
     0%, 100% { transform: rotate(-3deg) translateY(0) translateX(0); }
-    35% { transform: rotate(-4.5deg) translateY(-22px) translateX(-10px); }
+    35% { transform: rotate(-4.5deg) translateY(-24px) translateX(-12px); }
     70% { transform: rotate(-2deg) translateY(-8px) translateX(-3px); }
   }
 
   .float-tags {
-    right: -20px;
-    top: 66%;
-    width: 185px;
-    height: 105px;
+    right: -25px;
+    top: 63%;
+    width: 180px;
+    height: 100px;
     transform: rotate(6deg);
     animation: bob-tags 4.8s ease-in-out infinite;
   }
 
   @keyframes bob-tags {
     0%, 100% { transform: rotate(6deg) translateY(0) translateX(0); }
-    50% { transform: rotate(7.5deg) translateY(-14px) translateX(-4px); }
+    50% { transform: rotate(7.5deg) translateY(-16px) translateX(-5px); }
   }
 
-  /* ============ 导航栏 ============ */
+  /* ============ 导航 ============ */
   .nav-overlay {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     z-index: 50;
     padding: 22px clamp(20px,5vw,48px);
     display: flex;
@@ -348,8 +338,7 @@
     font-size: 13px;
     letter-spacing: 0.35em;
     text-transform: uppercase;
-    color: rgba(180,200,225,0.5);
-    text-shadow: 0 0 20px rgba(150,180,220,0.3);
+    color: rgba(40,55,75,0.35);
   }
 
   .nav-links { display: flex; gap: 10px; }
@@ -357,10 +346,10 @@
   .nav-btn {
     padding: 9px 16px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.04);
-    backdrop-filter: blur(10px);
-    color: rgba(200,215,235,0.7);
+    border: 1px solid rgba(0,0,0,0.07);
+    background: rgba(255,255,255,0.35);
+    backdrop-filter: blur(8px);
+    color: rgba(40,55,75,0.5);
     text-decoration: none;
     font-size: 12px;
     letter-spacing: 0.2em;
@@ -368,91 +357,76 @@
   }
 
   .nav-btn:hover {
-    border-color: rgba(255,255,255,0.3);
-    background: rgba(255,255,255,0.1);
-    color: #fff;
-    text-shadow: 0 0 15px rgba(200,225,255,0.5);
+    border-color: rgba(0,0,0,0.15);
+    background: rgba(255,255,255,0.6);
+    color: rgba(30,42,60,0.75);
   }
 
   /* ============ 底部 ============ */
   .footer-overlay {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    bottom: 0; left: 0; right: 0;
     z-index: 50;
-    padding: 20px;
+    padding: 18px;
     text-align: center;
     font-size: 11px;
     letter-spacing: 0.3em;
-    color: rgba(160,185,215,0.35);
+    color: rgba(40,55,75,0.2);
     pointer-events: none;
   }
 
-  /* ============ 自定义光标 ============ */
+  /* ============ 光标 ============ */
   .custom-cursor {
     position: fixed;
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: rgba(180,210,240,0.5);
-    border: 1px solid rgba(200,225,250,0.6);
+    background: rgba(110,150,200,0.35);
+    border: 1px solid rgba(130,170,215,0.45);
     pointer-events: none;
     z-index: 200;
     transform: translate(-50%, -50%);
     transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
-    mix-blend-mode: screen;
-    box-shadow: 0 0 15px rgba(180,210,245,0.3);
+    mix-blend-mode: multiply;
   }
 
   .custom-cursor.glow {
-    width: 30px;
-    height: 30px;
-    background: rgba(200,225,250,0.2);
-    border-color: rgba(220,240,255,0.4);
-    box-shadow: 0 0 35px rgba(200,225,255,0.4);
+    width: 28px;
+    height: 28px;
+    background: rgba(140,180,220,0.15);
+    border-color: rgba(160,200,235,0.3);
+    box-shadow: 0 0 30px rgba(160,200,230,0.25);
   }
 
   /* ============ SVG 滤镜 ============ */
   .svg-filters {
     position: absolute;
-    width: 0;
-    height: 0;
+    width: 0; height: 0;
     pointer-events: none;
   }
 </style>
 </head>
 <body>
 
-<!-- SVG 滤镜 — 冰霜纹理 -->
 <svg class="svg-filters" aria-hidden="true">
   <defs>
+    <!-- 冰霜纹理 -->
     <filter id="ice-frost" x="-10%" y="-10%" width="120%" height="120%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="3" result="noise"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="5" result="noise"/>
       <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
       <feComponentTransfer in="grayNoise" result="faintNoise">
-        <feFuncA type="linear" slope="0.06" intercept="0"/>
+        <feFuncA type="linear" slope="0.04" intercept="0"/>
       </feComponentTransfer>
       <feComposite in="faintNoise" in2="SourceGraphic" operator="over"/>
-    </filter>
-
-    <!-- 冰面微起伏位移 -->
-    <filter id="ice-distort" x="-5%" y="-5%" width="110%" height="110%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="7" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
     </filter>
   </defs>
 </svg>
 
-<!-- 全局光源 -->
 <div class="key-light" id="keyLight"></div>
-
-<!-- 冰晶粒子容器 -->
 <div class="frost-particles" id="frostParticles" aria-hidden="true"></div>
 
-<!-- 场景 -->
 <div class="ice-stage" id="iceStage">
-  <!-- ==== 巨型主冰块 ==== -->
+  <!-- 巨型主冰块 -->
   <div class="ice-megalith" id="megalith">
     <div class="megalith-text">
       <div class="tagline">QUIET BUILD · 2099</div>
@@ -461,7 +435,7 @@
     </div>
   </div>
 
-  <!-- ==== 右侧浮冰块 ==== -->
+  <!-- 浮冰块 -->
   <div class="ice-float float-status" id="floatStatus">
     <div class="ice-float-text">
       <strong>当前状态</strong>
@@ -488,7 +462,6 @@
   </div>
 </div>
 
-<!-- 导航 -->
 <nav class="nav-overlay">
   <span class="brand">Ren Spazio</span>
   <div class="nav-links">
@@ -497,26 +470,23 @@
   </div>
 </nav>
 
-<!-- 底部 -->
 <div class="footer-overlay">REN · STILL KEEPING REAL</div>
-
-<!-- 光标 -->
 <div class="custom-cursor" id="cursor"></div>
 
 <script>
-  // ====== 冰晶粒子生成 ======
+  // ====== 冰晶粒子 ======
   const particlesContainer = document.getElementById('frostParticles');
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 25; i++) {
     const p = document.createElement('div');
     p.classList.add('frost-particle');
-    const size = Math.random() * 3 + 1;
+    const size = Math.random() * 2.5 + 1;
     p.style.width = size + 'px';
     p.style.height = size + 'px';
     p.style.left = Math.random() * 100 + '%';
     p.style.top = (Math.random() * 100 + 100) + '%';
-    p.style.setProperty('--drift', (Math.random() - 0.5) * 60 + 'px');
-    p.style.animationDuration = (Math.random() * 12 + 8) + 's';
-    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.setProperty('--drift', (Math.random() - 0.5) * 50 + 'px');
+    p.style.animationDuration = (Math.random() * 14 + 8) + 's';
+    p.style.animationDelay = (Math.random() * 12) + 's';
     particlesContainer.appendChild(p);
   }
 
@@ -533,14 +503,9 @@
   document.addEventListener('pointermove', (e) => {
     tx = e.clientX;
     ty = e.clientY;
-    if (!onScreen) {
-      onScreen = true;
-      keyLight.style.opacity = '1';
-    }
-    // 光标
+    if (!onScreen) { onScreen = true; keyLight.style.opacity = '1'; }
     cursor.style.left = e.clientX + 'px';
     cursor.style.top = e.clientY + 'px';
-    // 检测是否在冰块区域
     const nearIce = checkNearIce(e.clientX, e.clientY);
     cursor.classList.toggle('glow', nearIce);
   });
@@ -551,15 +516,9 @@
     iceStage.classList.remove('lit');
   });
 
-  // 检测鼠标是否靠近任何冰块
   function checkNearIce(x, y) {
-    // 巨型冰块区域（粗略）
     const mRect = megalith.getBoundingClientRect();
-    const mVisible = mRect.right > 0 && mRect.bottom > 0;
-    if (mVisible && x < mRect.right && y < mRect.bottom && x > mRect.left && y > mRect.top) {
-      return true;
-    }
-    // 浮冰块
+    if (mRect.right > 0 && mRect.bottom > 0 && x < mRect.right && y < mRect.bottom && x > mRect.left && y > mRect.top) return true;
     const floats = document.querySelectorAll('.ice-float');
     for (const f of floats) {
       const r = f.getBoundingClientRect();
@@ -570,54 +529,36 @@
 
   // ====== 动画循环 ======
   function tick() {
-    // 平滑光源
     mx += (tx - mx) * 0.06;
     my += (ty - my) * 0.06;
-
     keyLight.style.left = mx + 'px';
     keyLight.style.top = my + 'px';
 
-    // 光源相对于巨型冰块中心的角度——驱动棱镜色散
     const mRect = megalith.getBoundingClientRect();
     const mcx = mRect.left + mRect.width * 0.4;
     const mcy = mRect.top + mRect.height * 0.4;
     const dx = mx - mcx;
     const dy = my - mcy;
-    const distToMegalith = Math.sqrt(dx * dx + dy * dy);
+    const dist = Math.sqrt(dx * dx + dy * dy);
     const prismAngle = Math.atan2(dy, dx) * 180 / Math.PI;
-
     megalith.style.setProperty('--prism-angle', prismAngle + 'deg');
 
-    // 光源靠近时，冰块微转向光源
-    const influence = Math.max(0, 1 - distToMegalith / 800);
+    const influence = Math.max(0, 1 - dist / 800);
     const tiltX = (dy / window.innerHeight) * 4 * influence;
     const tiltY = (dx / window.innerWidth) * 3 * influence;
-    megalith.style.transform = `rotate(${-6 + tiltX}deg) translateX(${tiltY * 2}px)`;
-
-    // 棱镜色散显示
-    if (influence > 0.15) {
-      iceStage.classList.add('lit');
-    } else {
-      iceStage.classList.remove('lit');
-    }
+    megalith.style.transform = `rotate(${-5 + tiltX}deg) translateX(${tiltY * 2}px)`;
+    iceStage.classList.toggle('lit', influence > 0.15);
 
     requestAnimationFrame(tick);
   }
-
   tick();
 
-  // 触摸
   document.addEventListener('touchmove', (e) => {
     if (!e.touches.length) return;
-    tx = e.touches[0].clientX;
-    ty = e.touches[0].clientY;
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
     if (!onScreen) { onScreen = true; keyLight.style.opacity = '1'; }
   }, { passive: true });
-
-  document.addEventListener('touchend', () => {
-    onScreen = false;
-    keyLight.style.opacity = '0';
-  });
+  document.addEventListener('touchend', () => { onScreen = false; keyLight.style.opacity = '0'; });
 </script>
 </body>
 </html>
