@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700&display=swap');
+
+  :root {
+    --bg: #0a0c14;
+    --text: #e8ecff;
+    --sub: rgba(232,236,255,0.55);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+
+  .container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    max-width: 1200px;
+    padding: 40px;
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 8px;
+    font-weight: 300;
+    font-size: 18px;
+    letter-spacing: 0.1em;
+  }
+
+  .sub {
+    text-align: center;
+    color: var(--sub);
+    font-size: 12px;
+    margin-bottom: 24px;
+    letter-spacing: 0.05em;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* ===== 公共卡片底板 ===== */
+  .card-wrapper {
+    position: relative;
+    width: 280px;
+    height: 340px;
+    cursor: pointer;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    z-index: 2;
+    transition: transform 0.1s ease-out;
+  }
+
+  .card-inner h3 {
+    font-weight: 400;
+    font-size: 22px;
+    margin-bottom: 12px;
+    letter-spacing: 0.06em;
+  }
+
+  .card-inner p {
+    font-size: 13px;
+    color: var(--sub);
+    line-height: 1.6;
+  }
+
+  .label {
+    position: absolute;
+    bottom: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--sub);
+    white-space: nowrap;
+  }
+
+  /* ============ A: 冰晶折射 ============ */
+  .card-a {
+    background: rgba(180,210,255,0.06);
+    backdrop-filter: blur(20px) saturate(150%);
+    border: 1px solid rgba(200,220,255,0.15);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.08),
+      0 20px 50px rgba(0,0,0,0.5);
+  }
+
+  .prism-edge-a {
+    position: absolute;
+    inset: -1px;
+    border-radius: 20px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    background: transparent;
+  }
+
+  .prism-edge-a::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    padding: 2px;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      rgba(180,200,255,0.6),
+      rgba(140,160,255,0.4),
+      rgba(180,150,255,0.6),
+      rgba(160,200,255,0.4),
+      rgba(200,180,255,0.6),
+      rgba(180,200,255,0.4),
+      rgba(140,160,255,0.6)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: blur(0.5px);
+  }
+
+  .card-wrapper:hover .prism-edge-a { opacity: 1; }
+
+  /* 内部冰晶纹理 */
+  .card-a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(200,230,255,0.12), transparent 50%),
+      radial-gradient(circle at 70% 80%, rgba(180,200,255,0.06), transparent 50%);
+    pointer-events: none;
+  }
+
+  /* ============ B: 水晶棱镜 · 立体切割 ============ */
+  .card-b {
+    background: rgba(200,220,255,0.04);
+    backdrop-filter: blur(16px) saturate(120%);
+    border: 1px solid rgba(180,200,240,0.12);
+    box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+    transform-style: preserve-3d;
+    perspective: 800px;
+  }
+
+  /* 立体切面 — 用伪元素模拟棱镜切面 */
+  .card-b::before {
+    content: "";
+    position: absolute;
+    inset: -6px;
+    border-radius: 24px;
+    background:
+      linear-gradient(135deg,
+        rgba(255,255,255,0.2) 0%,
+        transparent 15%,
+        transparent 40%,
+        rgba(200,220,255,0.1) 50%,
+        transparent 60%,
+        transparent 85%,
+        rgba(255,255,255,0.12) 100%
+      );
+    z-index: -1;
+    pointer-events: none;
+    filter: blur(1px);
+  }
+
+  /* 棱镜色散边框 */
+  .prism-edge-b {
+    position: absolute;
+    inset: -2px;
+    border-radius: 22px;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  .prism-edge-b svg {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+  }
+
+  .card-wrapper:hover .prism-edge-b { opacity: 1; }
+
+  /* ============ C: 极光冰幕 ============ */
+  .card-c {
+    background: rgba(160,200,240,0.05);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(190,210,240,0.1);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+
+  .aurora-glow {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background:
+      radial-gradient(circle at center,
+        rgba(140,200,255,0.35) 0%,
+        rgba(180,140,255,0.25) 25%,
+        rgba(140,220,255,0.15) 50%,
+        rgba(200,160,255,0.05) 75%,
+        transparent 100%
+      );
+    filter: blur(8px);
+    mix-blend-mode: screen;
+  }
+
+  .card-wrapper:hover .aurora-glow { opacity: 1; }
+
+  /* 极光流动光幕 */
+  .card-c::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background:
+      radial-gradient(circle at 35% 30%, rgba(160,210,255,0.08), transparent 45%),
+      radial-gradient(circle at 65% 60%, rgba(200,170,255,0.06), transparent 45%);
+    pointer-events: none;
+  }
+
+  /* ====== 响应式 ====== */
+  @media (max-width: 1000px) {
+    .container {
+      grid-template-columns: 1fr;
+      gap: 50px;
+      padding: 60px 20px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- A: 冰晶折射 -->
+  <div class="col">
+    <div class="card-wrapper" id="cardA">
+      <div class="prism-edge-a"></div>
+      <div class="card-inner card-a">
+        <h3>冰晶折射</h3>
+        <p>透明玻璃卡片，边缘有细微的棱镜色散光晕。<br><br>冷白/冰蓝调，像透过冰块看世界。<br><br>边缘虹彩随鼠标角度变化。</p>
+      </div>
+      <div class="label">A · 冰晶折射</div>
+    </div>
+  </div>
+
+  <!-- B: 水晶棱镜 -->
+  <div class="col">
+    <div class="card-wrapper" id="cardB">
+      <div class="prism-edge-b">
+        <svg viewBox="0 0 280 340">
+          <defs>
+            <linearGradient id="prism-red" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="rgba(255,80,80,0.7)"/>
+              <stop offset="50%" stop-color="rgba(255,80,80,0)"/>
+            </linearGradient>
+            <linearGradient id="prism-green" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="rgba(80,255,180,0.7)"/>
+              <stop offset="50%" stop-color="rgba(80,255,180,0)"/>
+            </linearGradient>
+            <linearGradient id="prism-blue" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="rgba(80,140,255,0.7)"/>
+              <stop offset="50%" stop-color="rgba(80,140,255,0)"/>
+            </linearGradient>
+            <linearGradient id="prism-violet" x1="100%" y1="100%" x2="0%" y2="0%">
+              <stop offset="0%" stop-color="rgba(180,80,255,0.7)"/>
+              <stop offset="50%" stop-color="rgba(180,80,255,0)"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="278" height="338" rx="22" fill="none"
+                stroke="url(#prism-red)" stroke-width="1.5" opacity="0.8"/>
+          <rect x="3" y="3" width="274" height="334" rx="20" fill="none"
+                stroke="url(#prism-green)" stroke-width="1" opacity="0.6"/>
+          <rect x="5" y="5" width="270" height="330" rx="18" fill="none"
+                stroke="url(#prism-blue)" stroke-width="1" opacity="0.5"/>
+          <rect x="7" y="7" width="266" height="326" rx="16" fill="none"
+                stroke="url(#prism-violet)" stroke-width="1" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="card-inner card-b">
+        <h3>水晶棱镜</h3>
+        <p>3D几何切面感，RGB光谱分离。<br><br>卡片微微旋转展示立体深度。<br><br>光线在切面间折射出彩色光边。</p>
+      </div>
+      <div class="label">B · 水晶棱镜</div>
+    </div>
+  </div>
+
+  <!-- C: 极光冰幕 -->
+  <div class="col">
+    <div class="card-wrapper" id="cardC">
+      <div class="aurora-glow" id="auroraC"></div>
+      <div class="card-inner card-c">
+        <h3>极光冰幕</h3>
+        <p>极薄冰片悬浮在空间中。<br><br>鼠标周围出现极光般的流动彩色光幕。<br><br>光晕柔和渐变，有呼吸感。</p>
+      </div>
+      <div class="label">C · 极光冰幕</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // A - 冰晶边缘角度随鼠标变化
+  const cardA = document.getElementById('cardA');
+  const edgeA = cardA.querySelector('.prism-edge-a');
+
+  cardA.addEventListener('pointermove', e => {
+    const rect = cardA.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const angle = Math.atan2(y - rect.height/2, x - rect.width/2) * 180 / Math.PI;
+    edgeA.style.setProperty('--angle', angle + 'deg');
+    edgeA.style.opacity = '0.9';
+  });
+
+  cardA.addEventListener('pointerleave', () => {
+    edgeA.style.opacity = '0';
+  });
+
+  // B - 水晶棱镜 tilt + 色散偏移
+  const cardB = document.getElementById('cardB');
+  const innerB = cardB.querySelector('.card-b');
+
+  cardB.addEventListener('pointermove', e => {
+    const rect = cardB.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5;
+    const relY = (e.clientY - rect.top) / rect.height - 0.5;
+    innerB.style.transform = `perspective(800px) rotateX(${relY * -8}deg) rotateY(${relX * 8}deg)`;
+
+    // 动态调整SVG色散线的偏移
+    const svgRects = cardB.querySelectorAll('rect');
+    svgRects.forEach((r, i) => {
+      const off = (i + 1) * 3;
+      r.setAttribute('x', 1 + relX * off);
+      r.setAttribute('y', 1 + relY * off);
+    });
+  });
+
+  cardB.addEventListener('pointerleave', () => {
+    innerB.style.transform = 'none';
+  });
+
+  // C - 极光跟随鼠标
+  const cardC = document.getElementById('cardC');
+  const aurora = document.getElementById('auroraC');
+
+  cardC.addEventListener('pointermove', e => {
+    const rect = cardC.getBoundingClientRect();
+    const x = e.clientX - rect.left - 90;
+    const y = e.clientY - rect.top - 90;
+    aurora.style.left = x + 'px';
+    aurora.style.top = y + 'px';
+    aurora.style.opacity = '1';
+  });
+
+  cardC.addEventListener('pointerleave', () => {
+    aurora.style.opacity = '0';
+  });
+</script>
+</body>
+</html>
