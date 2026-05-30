@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@200;300;400;700&display=swap');
+
+  :root {
+    --bg: #020408;
+    --text: #e8ecff;
+    --sub: rgba(200,210,240,0.5);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    overflow-x: hidden;
+  }
+
+  h1 {
+    font-weight: 200;
+    font-size: 28px;
+    letter-spacing: 0.15em;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  .intro {
+    color: var(--sub);
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 48px;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+  }
+
+  .scene {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    height: 500px;
+    perspective: 1200px;
+    perspective-origin: 50% 50%;
+  }
+
+  /* ===== 全局光源 ===== */
+  .global-light {
+    position: fixed;
+    width: 350px;
+    height: 350px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 100;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle,
+      rgba(255,255,255,0.45) 0%,
+      rgba(200,220,255,0.2) 15%,
+      rgba(140,180,255,0.08) 35%,
+      rgba(180,140,255,0.04) 55%,
+      transparent 70%
+    );
+    mix-blend-mode: screen;
+    filter: blur(2px);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  /* ===== 冰块卡片基类 ===== */
+  .ice-block {
+    position: absolute;
+    cursor: pointer;
+    transform-style: preserve-3d;
+    transition: transform 0.15s ease-out;
+  }
+
+  .ice-face {
+    position: relative;
+    border-radius: 16px;
+    padding: 22px 26px;
+    background: rgba(20,30,55,0.35);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(180,210,240,0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.05),
+      0 15px 40px rgba(0,0,0,0.5);
+    transform: translateZ(20px);
+  }
+
+  /* 冰块厚度——侧面 */
+  .ice-depth {
+    position: absolute;
+    background: linear-gradient(
+      180deg,
+      rgba(140,190,240,0.15) 0%,
+      rgba(180,210,255,0.06) 50%,
+      rgba(140,180,240,0.1) 100%
+    );
+    border-radius: 16px;
+  }
+
+  /* 冰块顶部光泽切面 */
+  .ice-face::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 16px;
+    background:
+      linear-gradient(135deg,
+        rgba(255,255,255,0.25) 0%,
+        transparent 30%,
+        transparent 60%,
+        rgba(200,220,255,0.1) 100%
+      );
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* 棱镜色散边框 */
+  .prism-border {
+    position: absolute;
+    inset: -3px;
+    border-radius: 18px;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .prism-border::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: 20px;
+    padding: 3px;
+    background: conic-gradient(
+      from var(--prism-angle, 0deg),
+      rgba(255,60,60,0.7),
+      rgba(255,180,60,0.5),
+      rgba(60,255,120,0.5),
+      rgba(60,180,255,0.6),
+      rgba(120,60,255,0.6),
+      rgba(255,60,200,0.5),
+      rgba(255,60,60,0.7)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    filter: blur(0.8px);
+  }
+
+  /* ---- 主冰块 - 大 ---- */
+  .block-main {
+    top: 30px;
+    left: 50%;
+    width: 380px;
+    transform: translateX(-50%);
+  }
+
+  .block-main .ice-face {
+    border-radius: 20px;
+    padding: 36px 32px;
+    background: rgba(15,25,50,0.4);
+    backdrop-filter: blur(28px) saturate(200%);
+  }
+
+  .block-main .ice-face h2 {
+    font-weight: 200;
+    font-size: 26px;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .block-main .ice-face .tag {
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: rgba(180,210,240,0.5);
+    margin-bottom: 16px;
+  }
+
+  .block-main .ice-face p {
+    font-size: 13px;
+    color: var(--sub);
+    line-height: 1.7;
+  }
+
+  /* ---- 侧冰块 ---- */
+  .block-side {
+    width: 200px;
+  }
+
+  .block-side .ice-face {
+    border-radius: 14px;
+    padding: 16px 18px;
+    background: rgba(20,30,60,0.3);
+  }
+
+  .block-side .ice-face strong {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    font-weight: 400;
+    color: rgba(180,210,240,0.6);
+  }
+
+  .block-side .ice-face span {
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.6;
+  }
+
+  .block-1 { top: 100px; left: 0; }
+  .block-2 { top: 240px; left: 20px; }
+  .block-3 { top: 100px; right: 0; }
+
+  /* ---- 小冰块 - 关键词 ---- */
+  .block-pills {
+    top: 260px;
+    right: 10px;
+    width: 200px;
+  }
+
+  .block-pills .ice-face {
+    border-radius: 14px;
+    padding: 14px 16px;
+    background: rgba(20,30,60,0.3);
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(180,210,240,0.15);
+    font-size: 11px;
+    color: var(--sub);
+    background: rgba(180,210,240,0.04);
+  }
+
+  /* ===== 冰块深度3D面 ===== */
+  .ice-extrude {
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    background: transparent;
+    transform: translateZ(0px);
+    z-index: -1;
+  }
+
+  .ice-extrude::after {
+    content: "";
+    position: absolute;
+    inset: -6px 2px 2px -6px;
+    border-radius: 22px;
+    background: linear-gradient(
+      180deg,
+      rgba(200,220,255,0.08),
+      rgba(140,180,240,0.04),
+      rgba(100,140,220,0.06)
+    );
+    filter: blur(1px);
+  }
+
+  /* ===== 场景光粒子 ===== */
+  .particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+
+  @media (max-width: 850px) {
+    .scene {
+      height: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      perspective: none;
+    }
+    .ice-block {
+      position: relative !important;
+      width: 100% !important;
+      top: auto !important;
+      left: auto !important;
+      right: auto !important;
+    }
+    .block-main { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="global-light" id="globalLight"></div>
+
+<h1>设计概念：3D 冰棱镜空间</h1>
+<p class="intro">
+  鼠标在页面上移动 = 全局光源扫过棱镜群<br>
+  每个冰块根据光源角度产生不同的折射虹彩
+</p>
+
+<div class="scene" id="scene">
+  <!-- 主冰块 -->
+  <div class="ice-block block-main" data-depth="0">
+    <div class="prism-border"></div>
+    <div class="ice-extrude"></div>
+    <div class="ice-face">
+      <div class="tag">QUIET BUILD · 2099</div>
+      <h2>游民</h2>
+      <p>我叫阿布都诺，正在收束噪音、打磨情绪，只留下必要的信号。<br>能在这片海里留下痕迹真是太好了。</p>
+    </div>
+  </div>
+
+  <!-- 状态冰块 -->
+  <div class="ice-block block-side block-1" data-depth="40">
+    <div class="prism-border"></div>
+    <div class="ice-extrude"></div>
+    <div class="ice-face">
+      <strong>当前状态</strong>
+      <span>试着前进 · 先试着整辆 Porsche 玩玩吧。</span>
+    </div>
+  </div>
+
+  <!-- 规划冰块 -->
+  <div class="ice-block block-side block-2" data-depth="80">
+    <div class="prism-border"></div>
+    <div class="ice-extrude"></div>
+    <div class="ice-face">
+      <strong>未来规划</strong>
+      <span>不要牛马 · 先试着 40 岁退休吧。</span>
+    </div>
+  </div>
+
+  <!-- 关键词冰块 -->
+  <div class="ice-block block-pills block-3" data-depth="20">
+    <div class="prism-border"></div>
+    <div class="ice-extrude"></div>
+    <div class="ice-face">
+      <strong>关键词</strong>
+      <div class="pill-row">
+        <span class="pill">熬破头</span>
+        <span class="pill">能摸鱼</span>
+        <span class="pill">不会秃</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const globalLight = document.getElementById('globalLight');
+  const scene = document.getElementById('scene');
+  const blocks = document.querySelectorAll('.ice-block');
+  const prismBorders = document.querySelectorAll('.prism-border');
+
+  let mouseX = -100, mouseY = -100;
+  let targetX = -100, targetY = -100;
+  let lightVisible = false;
+
+  // 全局光源
+  document.addEventListener('pointermove', e => {
+    targetX = e.clientX;
+    targetY = e.clientY;
+    if (!lightVisible) {
+      lightVisible = true;
+      globalLight.style.opacity = '0.8';
+    }
+  });
+
+  document.addEventListener('pointerleave', () => {
+    lightVisible = false;
+    globalLight.style.opacity = '0';
+  });
+
+  // 动画循环
+  function animate() {
+    // 光源平滑跟随
+    mouseX += (targetX - mouseX) * 0.08;
+    mouseY += (targetY - mouseY) * 0.08;
+
+    globalLight.style.left = mouseX + 'px';
+    globalLight.style.top = mouseY + 'px';
+
+    // 每个冰块根据光源位置计算折射
+    blocks.forEach(block => {
+      const rect = block.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      // 光源相对于冰块中心的角度
+      const dx = mouseX - cx;
+      const dy = mouseY - cy;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+      // 距离越近，效果越强
+      const influence = Math.max(0, 1 - dist / 500);
+
+      // 3D旋转朝向光源
+      const rotateY = (dx / window.innerWidth) * 15 * influence;
+      const rotateX = -(dy / window.innerHeight) * 10 * influence;
+
+      // 冰块深度偏移
+      const depth = parseInt(block.dataset.depth || 0);
+      const zOffset = influence * 40 - depth * 0.3;
+
+      block.style.transform = `
+        perspective(1200px)
+        rotateX(${rotateX.toFixed(1)}deg)
+        rotateY(${rotateY.toFixed(1)}deg)
+        translateZ(${zOffset.toFixed(1)}px)
+      `;
+
+      // 棱镜边框折射角度
+      const prismBorder = block.querySelector('.prism-border');
+      if (prismBorder) {
+        prismBorder.style.setProperty('--prism-angle', angle + 'deg');
+        prismBorder.style.opacity = (0.3 + influence * 0.7).toFixed(2);
+      }
+
+      // 冰块内部光泽随光源偏移
+      const face = block.querySelector('.ice-face');
+      if (face) {
+        const relX = (dx / window.innerWidth) * 50 + 50;
+        const relY = (dy / window.innerHeight) * 50 + 50;
+        face.style.background = `
+          radial-gradient(circle at ${relX}% ${relY}%,
+            rgba(200,230,255,${0.06 + influence * 0.1}),
+            rgba(20,30,55,${0.3 + influence * 0.1})
+          )
+        `;
+      }
+    });
+
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+
+  // 触摸设备支持
+  document.addEventListener('touchmove', e => {
+    targetX = e.touches[0].clientX;
+    targetY = e.touches[0].clientY;
+    if (!lightVisible) {
+      lightVisible = true;
+      globalLight.style.opacity = '0.8';
+    }
+  }, {passive: true});
+
+  document.addEventListener('touchend', () => {
+    lightVisible = false;
+    globalLight.style.opacity = '0';
+  });
+</script>
+</body>
+</html>
