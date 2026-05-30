@@ -334,7 +334,6 @@
       // ---- 文字 overlay 更新 (Task 9) ----
       updateLabels();
     }
-    animate();
 
     // ---- 文字 overlay 映射 ----
     const labelMap = {
@@ -368,6 +367,96 @@
         label.style.opacity = onScreen ? '1' : '0';
       });
     }
+
+    // ---- GSAP 入场动画 ----
+    // 入场前隐藏文字overlay
+    Object.values(labelMap).forEach(el => { el.style.opacity = '0'; });
+
+    // 保存初始目标位置
+    const targetPositions = blocks.map(b => ({
+      mesh: b,
+      x: b.position.x,
+      y: b.position.y,
+      z: b.position.z,
+    }));
+
+    // 设置初始状态——从边缘外飞入
+    blocks.forEach((b, i) => {
+      const def = blockDefs[i];
+      b.position.x = def.x + (def.x > 0 ? 8 : -8);
+      b.position.y = def.y + (Math.random() - 0.5) * 4;
+      b.position.z = def.z + 4;
+      b.rotation.set(
+        (Math.random() - 0.5) * 1.5,
+        (Math.random() - 0.5) * 1.5,
+        (Math.random() - 0.5) * 0.8
+      );
+    });
+
+    // GSAP timeline
+    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+    blocks.forEach((b, i) => {
+      const target = targetPositions[i];
+      tl.to(b.position, {
+        x: target.x,
+        y: target.y,
+        z: target.z,
+        duration: 1.2,
+        ease: 'power3.out',
+      }, i * 0.18)
+      .to(b.rotation, {
+        x: 0,
+        y: 0,
+        z: 0,
+        duration: 1.2,
+        ease: 'power3.out',
+      }, i * 0.18);
+    });
+
+    // 入场完成后显示文字
+    tl.call(() => {
+      Object.values(labelMap).forEach(el => { el.style.opacity = '1'; });
+    });
+
+    // ---- GSAP 空闲浮动 ----
+    blocks.forEach((b, i) => {
+      const baseY = targetPositions[i].y;
+      const baseZ = targetPositions[i].z;
+
+      // Y轴浮动
+      gsap.to(b.position, {
+        y: baseY + 0.25,
+        duration: 3 + i * 0.7,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1,
+        delay: 1.5 + i * 0.2,
+      });
+
+      // Z轴微呼吸
+      gsap.to(b.position, {
+        z: baseZ + 0.3,
+        duration: 4 + i * 0.5,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1,
+        delay: 1.5 + i * 0.2,
+      });
+
+      // 微旋转
+      gsap.to(b.rotation, {
+        y: 0.05,
+        x: 0.03,
+        duration: 5 + i * 0.8,
+        ease: 'sine.inOut',
+        yoyo: true,
+        repeat: -1,
+        delay: 1.5 + i * 0.2,
+      });
+    });
+
+    animate();
   </script>
 </body>
 </html>
