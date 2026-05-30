@@ -116,15 +116,35 @@
 
     .custom-cursor {
       position: fixed;
-      width: 12px;
-      height: 12px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: rgba(80,100,140,0.3);
-      border: 1px solid rgba(80,100,140,0.4);
+      background: rgba(100,130,180,0.25);
+      border: 1.5px solid rgba(100,130,180,0.45);
       pointer-events: none;
       z-index: 200;
       transform: translate(-50%, -50%);
-      transition: width 0.2s, height 0.2s, background 0.2s;
+      transition: width 0.25s ease, height 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+      mix-blend-mode: difference;
+    }
+
+    /* 全局光晕 */
+    .global-glow {
+      position: fixed;
+      width: 350px;
+      height: 350px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 1;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle,
+        rgba(200,220,255,0.12) 0%,
+        rgba(180,200,240,0.05) 40%,
+        transparent 70%
+      );
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 0.4s ease;
     }
 
     @media (max-width: 800px) {
@@ -134,6 +154,8 @@
 </head>
 <body>
   <canvas id="three-canvas"></canvas>
+
+  <div class="global-glow" id="global-glow"></div>
 
   <div class="block-label" id="label-main">
     <div style="font-size:11px;letter-spacing:0.3em;color:var(--sub);margin-bottom:6px">QUIET BUILD · 2099</div>
@@ -299,9 +321,54 @@
       mouse.onScreen = true;
       cursorEl.style.left = e.clientX + 'px';
       cursorEl.style.top = e.clientY + 'px';
+
+      // 全局光晕跟随
+      const glow = document.getElementById('global-glow');
+      if (glow) {
+        glow.style.left = e.clientX + 'px';
+        glow.style.top = e.clientY + 'px';
+        glow.style.opacity = '1';
+      }
+
+      // 检测是否在冰块投影区域内——光标放大
+      const nearBlock = blocks.some(b => {
+        const wp = new THREE.Vector3();
+        b.getWorldPosition(wp);
+        const sp = wp.clone().project(camera);
+        const sx = (sp.x * window.innerWidth/2) + window.innerWidth/2;
+        const sy = -(sp.y * window.innerHeight/2) + window.innerHeight/2;
+        const blockW = b.userData.w * 40;
+        const blockH = b.userData.h * 40;
+        return Math.abs(e.clientX - sx) < blockW && Math.abs(e.clientY - sy) < blockH;
+      });
+
+      if (nearBlock) {
+        cursorEl.style.width = '28px';
+        cursorEl.style.height = '28px';
+        cursorEl.style.background = 'rgba(140,170,220,0.35)';
+        cursorEl.style.borderColor = 'rgba(140,170,220,0.6)';
+      } else {
+        cursorEl.style.width = '14px';
+        cursorEl.style.height = '14px';
+        cursorEl.style.background = 'rgba(100,130,180,0.25)';
+        cursorEl.style.borderColor = 'rgba(100,130,180,0.45)';
+      }
     });
 
     document.addEventListener('pointerleave', () => {
+      mouse.onScreen = false;
+      const glow = document.getElementById('global-glow');
+      if (glow) glow.style.opacity = '0';
+    });
+
+    // ---- 触摸事件 ----
+    document.addEventListener('touchmove', (e) => {
+      mouse.tx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+      mouse.ty = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+      mouse.onScreen = true;
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
       mouse.onScreen = false;
     });
 
@@ -603,6 +670,29 @@
     });
 
     animate();
+
+    // ---- 移动端适配 ----
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+
+    if (isMobile) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      camera.fov = 60;
+      camera.updateProjectionMatrix();
+      // 调整冰块位置——更紧凑
+      blocks.forEach(b => {
+        b.position.x *= 0.7;
+        b.position.y *= 0.7;
+      });
+    }
+
+    // ---- 页面可见性处理（节省资源） ----
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        gsap.globalTimeline.pause();
+      } else {
+        gsap.globalTimeline.resume();
+      }
+    });
   </script>
 </body>
 </html>
