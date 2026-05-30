@@ -320,46 +320,58 @@
     50% { transform: rotate(7.5deg) translateY(-16px) translateX(-5px); }
   }
 
-  /* ============ 导航 ============ */
-  .nav-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 50;
-    padding: 22px clamp(20px,5vw,48px);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    pointer-events: none;
+  /* ============ 导航冰块（可点击） ============ */
+  .ice-link {
+    pointer-events: auto !important;
+    text-decoration: none;
+    cursor: none;
+    transition: transform 0.3s ease, filter 0.3s ease;
   }
 
-  .nav-overlay > * { pointer-events: auto; }
+  .ice-link:hover {
+    filter: brightness(1.15) drop-shadow(0 0 20px rgba(160,210,245,0.4));
+    z-index: 30;
+  }
 
+  .float-blog {
+    left: 35px;
+    bottom: 140px;
+    width: 120px;
+    height: 120px;
+    transform: rotate(-4deg);
+    animation: bob-blog 5.8s ease-in-out infinite;
+  }
+
+  @keyframes bob-blog {
+    0%, 100% { transform: rotate(-4deg) translateY(0); }
+    40% { transform: rotate(-3deg) translateY(-14px); }
+  }
+
+  .float-dash {
+    left: 50%;
+    bottom: 50px;
+    width: 130px;
+    height: 130px;
+    transform: rotate(2deg);
+    animation: bob-dash 6.5s ease-in-out infinite;
+  }
+
+  @keyframes bob-dash {
+    0%, 100% { transform: rotate(2deg) translateY(0); }
+    55% { transform: rotate(3deg) translateY(-18px); }
+  }
+
+  /* ============ 品牌标识 ============ */
   .brand {
+    position: fixed;
+    top: 22px;
+    left: clamp(20px,5vw,48px);
+    z-index: 50;
     font-size: 13px;
     letter-spacing: 0.35em;
     text-transform: uppercase;
-    color: rgba(40,55,75,0.35);
-  }
-
-  .nav-links { display: flex; gap: 10px; }
-
-  .nav-btn {
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1px solid rgba(0,0,0,0.07);
-    background: rgba(255,255,255,0.35);
-    backdrop-filter: blur(8px);
-    color: rgba(40,55,75,0.5);
-    text-decoration: none;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    transition: all 0.25s ease;
-  }
-
-  .nav-btn:hover {
-    border-color: rgba(0,0,0,0.15);
-    background: rgba(255,255,255,0.6);
-    color: rgba(30,42,60,0.75);
+    color: rgba(40,55,75,0.3);
+    pointer-events: none;
   }
 
   /* ============ 底部 ============ */
@@ -367,11 +379,11 @@
     position: fixed;
     bottom: 0; left: 0; right: 0;
     z-index: 50;
-    padding: 18px;
+    padding: 16px;
     text-align: center;
     font-size: 11px;
     letter-spacing: 0.3em;
-    color: rgba(40,55,75,0.2);
+    color: rgba(40,55,75,0.18);
     pointer-events: none;
   }
 
@@ -460,15 +472,24 @@
       </div>
     </div>
   </div>
+
+  <!-- 导航冰块 -->
+  <a class="ice-float ice-link float-blog" href="https://blog.igotu.top/" target="_blank" rel="noreferrer">
+    <div class="ice-float-text">
+      <strong>BLOG</strong>
+      <span>文字 · 记录</span>
+    </div>
+  </a>
+
+  <a class="ice-float ice-link float-dash" href="https://dash.igotu.top" target="_blank" rel="noreferrer">
+    <div class="ice-float-text">
+      <strong>DASH</strong>
+      <span>面板 · 数据</span>
+    </div>
+  </a>
 </div>
 
-<nav class="nav-overlay">
-  <span class="brand">Ren Spazio</span>
-  <div class="nav-links">
-    <a class="nav-btn" href="https://blog.igotu.top/" target="_blank" rel="noreferrer">BLOG</a>
-    <a class="nav-btn" href="https://dash.igotu.top" target="_blank" rel="noreferrer">DASH</a>
-  </div>
-</nav>
+<span class="brand">Ren Spazio</span>
 
 <div class="footer-overlay">REN · STILL KEEPING REAL</div>
 <div class="custom-cursor" id="cursor"></div>
