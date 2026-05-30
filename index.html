@@ -319,8 +319,10 @@
       mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
       mouse.ty = -(e.clientY / window.innerHeight) * 2 + 1;
       mouse.onScreen = true;
-      cursorEl.style.left = e.clientX + 'px';
-      cursorEl.style.top = e.clientY + 'px';
+      if (cursorEl) {
+        cursorEl.style.left = e.clientX + 'px';
+        cursorEl.style.top = e.clientY + 'px';
+      }
 
       // 全局光晕跟随
       const glow = document.getElementById('global-glow');
@@ -342,16 +344,18 @@
         return Math.abs(e.clientX - sx) < blockW && Math.abs(e.clientY - sy) < blockH;
       });
 
-      if (nearBlock) {
-        cursorEl.style.width = '28px';
-        cursorEl.style.height = '28px';
-        cursorEl.style.background = 'rgba(140,170,220,0.35)';
-        cursorEl.style.borderColor = 'rgba(140,170,220,0.6)';
-      } else {
-        cursorEl.style.width = '14px';
-        cursorEl.style.height = '14px';
-        cursorEl.style.background = 'rgba(100,130,180,0.25)';
-        cursorEl.style.borderColor = 'rgba(100,130,180,0.45)';
+      if (cursorEl) {
+        if (nearBlock) {
+          cursorEl.style.width = '28px';
+          cursorEl.style.height = '28px';
+          cursorEl.style.background = 'rgba(140,170,220,0.35)';
+          cursorEl.style.borderColor = 'rgba(140,170,220,0.6)';
+        } else {
+          cursorEl.style.width = '14px';
+          cursorEl.style.height = '14px';
+          cursorEl.style.background = 'rgba(100,130,180,0.25)';
+          cursorEl.style.borderColor = 'rgba(100,130,180,0.45)';
+        }
       }
     });
 
@@ -363,6 +367,7 @@
 
     // ---- 触摸事件 ----
     document.addEventListener('touchmove', (e) => {
+      if (!e.touches.length) return;
       mouse.tx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
       mouse.ty = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
       mouse.onScreen = true;
@@ -600,7 +605,7 @@
 
     // ---- GSAP 入场动画 ----
     // 入场前隐藏文字overlay
-    Object.values(labelMap).forEach(el => { el.style.opacity = '0'; });
+    Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '0'; });
 
     // 保存初始目标位置
     const targetPositions = blocks.map(b => ({
@@ -646,7 +651,7 @@
 
     // 入场完成后显示文字
     tl.call(() => {
-      Object.values(labelMap).forEach(el => { el.style.opacity = '1'; });
+      Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '1'; });
     });
 
     // ---- GSAP 空闲浮动 ----
