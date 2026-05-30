@@ -1,706 +1,623 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f6fa">
-  <title>Ren</title>
-  <meta name="description" content="Ren 的状态与入口。">
-  <link rel="shortcut icon" href="./index/favicon.ico">
-  <link rel="apple-touch-icon-precomposed" href="./index/apple-touch-icon.png">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Ukenn2112/UkennWeb@2.0/ttf/YingHuaYuLuo-subfont.css">
-  <style>
-    :root {
-      --bg: #eef0f5;
-      --pearl: #f4f6fa;
-      --ice: #f8faff;
-      --text: rgba(40,45,60,0.85);
-      --sub: rgba(50,55,70,0.5);
-      --font: "YingHuaYunLuo","HarmonyOS Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060a14">
+<title>Ren</title>
+<meta name="description" content="Ren 的状态与入口。">
+<link rel="shortcut icon" href="./index/favicon.ico">
+<link rel="apple-touch-icon-precomposed" href="./index/apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Ukenn2112/UkennWeb@2.0/ttf/YingHuaYuLuo-subfont.css">
+<style>
+  :root {
+    --font: "YingHuaYunLuo","HarmonyOS Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --bg-deep: #050a16;
+    --bg-mid: #0a1024;
+    --ice-bright: rgba(220,235,255,0.55);
+    --ice-mid: rgba(190,215,245,0.35);
+    --ice-deep: rgba(140,175,220,0.2);
+    --ice-edge: rgba(240,248,255,0.7);
+    --text-engrave: rgba(20,35,60,0.7);
+    --text-engrave-light: rgba(30,50,80,0.55);
+  }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      background: radial-gradient(circle at 30% 30%, #f8faff, transparent 50%),
-                  radial-gradient(circle at 70% 70%, #eef2f8, transparent 50%),
-                  #f4f6fa;
-      font-family: var(--font);
-      color: var(--text);
-      min-height: 100vh;
-      overflow-x: hidden;
-      letter-spacing: 0.04em;
-      cursor: none;
-    }
+  body {
+    background:
+      radial-gradient(ellipse at 30% 25%, #0d1a35 0%, transparent 65%),
+      radial-gradient(ellipse at 75% 60%, #0a1630 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 80%, #060d20 0%, transparent 50%),
+      #050a16;
+    font-family: var(--font);
+    color: #d0d8f0;
+    min-height: 100vh;
+    overflow: hidden;
+    letter-spacing: 0.04em;
+    cursor: none;
+  }
 
-    #three-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-    }
+  /* ============ 全局光 ============ */
+  .key-light {
+    position: fixed;
+    width: 500px;
+    height: 500px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle,
+      rgba(180,210,245,0.18) 0%,
+      rgba(140,180,225,0.06) 35%,
+      transparent 70%
+    );
+    mix-blend-mode: screen;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
 
-    .block-label {
-      position: fixed;
-      pointer-events: none;
-      z-index: 10;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      will-change: left, top, opacity;
-    }
+  /* ============ 冰凉粒子 ============ */
+  .frost-particles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.5;
+  }
 
-    .prism-dispersion {
-      position: fixed;
-      pointer-events: none;
-      z-index: 5;
-      opacity: 0;
-      will-change: left, top, transform, opacity;
-      transition: opacity 0.15s ease;
-    }
+  .frost-particle {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(200,225,255,0.5);
+    animation: float-up linear infinite;
+    filter: blur(0.5px);
+  }
 
-    .shell {
-      position: relative;
-      z-index: 20;
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 24px clamp(20px,5vw,64px) 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 100vh;
-      pointer-events: none;
-    }
+  @keyframes float-up {
+    0%   { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10%  { opacity: 1; }
+    90%  { opacity: 0.6; }
+    100% { transform: translateY(-105vh) translateX(var(--drift, 20px)) scale(0.3); opacity: 0; }
+  }
 
-    .shell > * { pointer-events: auto; }
+  /* ============ 冰块容器 ============ */
+  .ice-stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .mark {
-      font-size: 14px;
-      letter-spacing: 0.35em;
-      text-transform: uppercase;
-      color: var(--sub);
-    }
-
-    .nav-links { display: flex; gap: 12px; }
-
-    .ghost-btn {
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: 1px solid rgba(0,0,0,0.08);
-      background: rgba(255,255,255,0.4);
-      backdrop-filter: blur(12px);
-      color: var(--text);
-      text-decoration: none;
-      font-size: 13px;
-      letter-spacing: 0.2em;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-
-    .ghost-btn:hover {
-      border-color: rgba(0,0,0,0.18);
-      transform: translateY(-2px);
-    }
-
-    footer {
-      font-size: 12px;
-      letter-spacing: 0.3em;
-      text-align: center;
-      color: var(--sub);
-    }
-
-    .custom-cursor {
-      position: fixed;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: rgba(100,130,180,0.25);
-      border: 1.5px solid rgba(100,130,180,0.45);
-      pointer-events: none;
-      z-index: 200;
-      transform: translate(-50%, -50%);
-      transition: width 0.25s ease, height 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-      mix-blend-mode: difference;
-    }
-
-    /* 全局光晕 */
-    .global-glow {
-      position: fixed;
-      width: 350px;
-      height: 350px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 1;
-      transform: translate(-50%, -50%);
-      background: radial-gradient(circle,
-        rgba(200,220,255,0.12) 0%,
-        rgba(180,200,240,0.05) 40%,
-        transparent 70%
+  /* ============ 巨型主冰块 — 溢出左上角 ============ */
+  .ice-megalith {
+    position: absolute;
+    top: -120px;
+    left: -160px;
+    width: 820px;
+    height: 700px;
+    border-radius: 30% 25% 28% 32% / 28% 35% 30% 33%;
+    transform: rotate(-6deg);
+    /* 冰材质层叠 */
+    background:
+      /* 内部光散射 */
+      radial-gradient(ellipse at 55% 30%, rgba(220,240,255,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 70% 55%, rgba(200,225,250,0.25) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 70%, rgba(160,200,235,0.18) 0%, transparent 45%),
+      radial-gradient(ellipse at 35% 45%, rgba(235,245,255,0.2) 0%, transparent 40%),
+      /* 冰面基底 */
+      linear-gradient(135deg,
+        rgba(210,235,252,0.5) 0%,
+        rgba(180,210,240,0.35) 25%,
+        rgba(200,225,248,0.42) 50%,
+        rgba(160,195,230,0.3) 75%,
+        rgba(185,215,242,0.38) 100%
       );
-      mix-blend-mode: screen;
-      opacity: 0;
-      transition: opacity 0.4s ease;
-    }
+    backdrop-filter: blur(18px) saturate(150%);
+    /* 冰面光泽高光边 */
+    box-shadow:
+      inset 2px -2px 40px rgba(255,255,255,0.15),
+      inset -1px 1px 20px rgba(200,220,255,0.1),
+      /* 外侧发光边 */
+      3px -2px 0 rgba(230,242,255,0.5),
+      5px -3px 8px rgba(200,225,250,0.25),
+      /* 深度感 */
+      0 40px 80px rgba(0,0,0,0.4);
+    /* SVG frost滤镜叠加 */
+    filter: url(#ice-frost) drop-shadow(0 30px 60px rgba(0,0,20,0.5));
+    transition: transform 0.1s ease-out;
+    will-change: transform;
+  }
 
-    @media (max-width: 800px) {
-      header { flex-direction: column; gap: 12px; }
-    }
-  </style>
+  /* 冰块上的高光折射光斑 */
+  .ice-megalith::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+      radial-gradient(ellipse at 60% 25%, rgba(255,255,255,0.25) 0%, transparent 40%),
+      radial-gradient(ellipse at 72% 50%, rgba(220,240,255,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 45% 65%, rgba(200,225,250,0.1) 0%, transparent 35%);
+    pointer-events: none;
+  }
+
+  /* 冰块棱镜色散边缘 — 只在光源靠近时可见 */
+  .ice-megalith::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--prism-angle, 0deg),
+      rgba(255,80,60,0.4),
+      rgba(255,160,40,0.3),
+      rgba(255,230,40,0.3),
+      rgba(60,220,120,0.35),
+      rgba(40,160,255,0.4),
+      rgba(100,60,255,0.4),
+      rgba(255,40,180,0.3),
+      rgba(255,80,60,0.4)
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 2px;
+    filter: blur(1.5px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* 光源靠近时棱镜色散显现 */
+  .ice-stage.lit .ice-megalith::after { opacity: 0.7; }
+
+  /* ============ 主冰块上的雕刻文字 ============ */
+  .megalith-text {
+    position: absolute;
+    top: 50%;
+    right: 8%;
+    transform: translateY(-50%) rotate(6deg);
+    text-align: right;
+    z-index: 10;
+    pointer-events: none;
+    max-width: 320px;
+  }
+
+  .megalith-text .tagline {
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    margin-bottom: 10px;
+    /* 雕刻效果 */
+    color: var(--text-engrave);
+    text-shadow:
+      1px 1px 0 rgba(255,255,255,0.25),
+      -0.5px -0.5px 0 rgba(0,0,0,0.15);
+  }
+
+  .megalith-text h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    font-weight: 300;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+    margin-bottom: 14px;
+    color: var(--text-engrave);
+    text-shadow:
+      2px 2px 0 rgba(255,255,255,0.3),
+      -1px -1px 0 rgba(0,0,0,0.12),
+      0 0 40px rgba(180,210,240,0.15);
+  }
+
+  .megalith-text p {
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-engrave-light);
+    text-shadow:
+      0.5px 0.5px 0 rgba(255,255,255,0.18);
+  }
+
+  /* ============ 右侧浮冰块 ============ */
+  .ice-float {
+    position: absolute;
+    border-radius: 20% 22% 18% 24% / 22% 18% 24% 20%;
+    background:
+      radial-gradient(ellipse at 40% 25%, rgba(225,240,255,0.38) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 60%, rgba(200,225,248,0.28) 0%, transparent 45%),
+      linear-gradient(160deg,
+        rgba(215,238,252,0.45) 0%,
+        rgba(185,215,242,0.32) 35%,
+        rgba(200,228,250,0.4) 65%,
+        rgba(170,200,235,0.28) 100%
+      );
+    backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+      inset 1px -1px 25px rgba(255,255,255,0.12),
+      2px -2px 0 rgba(225,240,255,0.45),
+      0 20px 50px rgba(0,0,0,0.35);
+    filter: url(#ice-frost) drop-shadow(0 15px 35px rgba(0,0,15,0.4));
+  }
+
+  /* 浮冰块文字 */
+  .ice-float-text {
+    position: absolute;
+    pointer-events: none;
+    text-align: left;
+    padding: 18px 22px;
+  }
+
+  .ice-float-text strong {
+    display: block;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 400;
+    margin-bottom: 6px;
+    color: var(--text-engrave);
+    text-shadow:
+      0.5px 0.5px 0 rgba(255,255,255,0.2);
+  }
+
+  .ice-float-text span {
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text-engrave-light);
+    text-shadow:
+      0.3px 0.3px 0 rgba(255,255,255,0.12);
+  }
+
+  .ice-float-text .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  .ice-float-text .pill {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    font-size: 10px;
+    color: var(--text-engrave-light);
+    background: rgba(255,255,255,0.1);
+    text-shadow: 0.5px 0.5px 0 rgba(255,255,255,0.15);
+  }
+
+  /* ---- 各浮冰块定位 ---- */
+  .float-status {
+    right: -30px;
+    top: 18%;
+    width: 220px;
+    height: 130px;
+    transform: rotate(4deg);
+    animation: bob-status 5.5s ease-in-out infinite;
+  }
+
+  @keyframes bob-status {
+    0%, 100% { transform: rotate(4deg) translateY(0) translateX(0); }
+    50% { transform: rotate(3deg) translateY(-18px) translateX(-6px); }
+  }
+
+  .float-plan {
+    right: -50px;
+    top: 42%;
+    width: 195px;
+    height: 120px;
+    transform: rotate(-3deg);
+    animation: bob-plan 6.2s ease-in-out infinite;
+  }
+
+  @keyframes bob-plan {
+    0%, 100% { transform: rotate(-3deg) translateY(0) translateX(0); }
+    35% { transform: rotate(-4.5deg) translateY(-22px) translateX(-10px); }
+    70% { transform: rotate(-2deg) translateY(-8px) translateX(-3px); }
+  }
+
+  .float-tags {
+    right: -20px;
+    top: 66%;
+    width: 185px;
+    height: 105px;
+    transform: rotate(6deg);
+    animation: bob-tags 4.8s ease-in-out infinite;
+  }
+
+  @keyframes bob-tags {
+    0%, 100% { transform: rotate(6deg) translateY(0) translateX(0); }
+    50% { transform: rotate(7.5deg) translateY(-14px) translateX(-4px); }
+  }
+
+  /* ============ 导航栏 ============ */
+  .nav-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding: 22px clamp(20px,5vw,48px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .nav-overlay > * { pointer-events: auto; }
+
+  .brand {
+    font-size: 13px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(180,200,225,0.5);
+    text-shadow: 0 0 20px rgba(150,180,220,0.3);
+  }
+
+  .nav-links { display: flex; gap: 10px; }
+
+  .nav-btn {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(10px);
+    color: rgba(200,215,235,0.7);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    transition: all 0.25s ease;
+  }
+
+  .nav-btn:hover {
+    border-color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    text-shadow: 0 0 15px rgba(200,225,255,0.5);
+  }
+
+  /* ============ 底部 ============ */
+  .footer-overlay {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding: 20px;
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: rgba(160,185,215,0.35);
+    pointer-events: none;
+  }
+
+  /* ============ 自定义光标 ============ */
+  .custom-cursor {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(180,210,240,0.5);
+    border: 1px solid rgba(200,225,250,0.6);
+    pointer-events: none;
+    z-index: 200;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
+    mix-blend-mode: screen;
+    box-shadow: 0 0 15px rgba(180,210,245,0.3);
+  }
+
+  .custom-cursor.glow {
+    width: 30px;
+    height: 30px;
+    background: rgba(200,225,250,0.2);
+    border-color: rgba(220,240,255,0.4);
+    box-shadow: 0 0 35px rgba(200,225,255,0.4);
+  }
+
+  /* ============ SVG 滤镜 ============ */
+  .svg-filters {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+</style>
 </head>
 <body>
-  <canvas id="three-canvas"></canvas>
 
-  <div class="global-glow" id="global-glow"></div>
+<!-- SVG 滤镜 — 冰霜纹理 -->
+<svg class="svg-filters" aria-hidden="true">
+  <defs>
+    <filter id="ice-frost" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="4" seed="3" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="grayNoise"/>
+      <feComponentTransfer in="grayNoise" result="faintNoise">
+        <feFuncA type="linear" slope="0.06" intercept="0"/>
+      </feComponentTransfer>
+      <feComposite in="faintNoise" in2="SourceGraphic" operator="over"/>
+    </filter>
 
-  <div class="block-label" id="label-main">
-    <div style="font-size:11px;letter-spacing:0.3em;color:var(--sub);margin-bottom:6px">QUIET BUILD · 2099</div>
-    <div style="font-size:clamp(22px,3vw,30px);font-weight:300;letter-spacing:0.08em;margin-bottom:6px">游民</div>
-    <div style="font-size:12px;color:var(--sub);line-height:1.6">我叫阿布都诺，正在收束噪音、打磨情绪，<br>只留下必要的信号。</div>
-  </div>
+    <!-- 冰面微起伏位移 -->
+    <filter id="ice-distort" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="3" seed="7" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+</svg>
 
-  <div class="block-label" id="label-status">
-    <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sub);margin-bottom:4px">当前状态</div>
-    <div style="font-size:12px;color:var(--sub);line-height:1.5">试着前进 · 先试着整辆 Porsche 玩玩吧。</div>
-  </div>
+<!-- 全局光源 -->
+<div class="key-light" id="keyLight"></div>
 
-  <div class="block-label" id="label-plan">
-    <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sub);margin-bottom:4px">未来规划</div>
-    <div style="font-size:12px;color:var(--sub);line-height:1.5">不要牛马 · 先试着 40 岁退休吧。</div>
-  </div>
+<!-- 冰晶粒子容器 -->
+<div class="frost-particles" id="frostParticles" aria-hidden="true"></div>
 
-  <div class="block-label" id="label-tags">
-    <div style="font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--sub);margin-bottom:4px">关键词</div>
-    <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">
-      <span style="padding:3px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.08);font-size:10px;color:var(--sub);background:rgba(255,255,255,0.3)">熬破头</span>
-      <span style="padding:3px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.08);font-size:10px;color:var(--sub);background:rgba(255,255,255,0.3)">能摸鱼</span>
-      <span style="padding:3px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.08);font-size:10px;color:var(--sub);background:rgba(255,255,255,0.3)">不会秃</span>
+<!-- 场景 -->
+<div class="ice-stage" id="iceStage">
+  <!-- ==== 巨型主冰块 ==== -->
+  <div class="ice-megalith" id="megalith">
+    <div class="megalith-text">
+      <div class="tagline">QUIET BUILD · 2099</div>
+      <h1>游民</h1>
+      <p>我叫阿布都诺，正在收束噪音、打磨情绪，<br>只留下必要的信号。<br>能在这片海里留下痕迹真是太好了。</p>
     </div>
   </div>
 
-  <div class="prism-dispersion" id="prism-main"></div>
-  <div class="prism-dispersion" id="prism-status"></div>
-  <div class="prism-dispersion" id="prism-plan"></div>
-  <div class="prism-dispersion" id="prism-tags"></div>
-
-  <div class="custom-cursor" id="cursor"></div>
-
-  <div class="shell">
-    <header>
-      <span class="mark">Ren Spazio</span>
-      <div class="nav-links">
-        <a class="ghost-btn" href="https://blog.igotu.top/" target="_blank" rel="noreferrer">BLOG</a>
-        <a class="ghost-btn" href="https://dash.igotu.top" target="_blank" rel="noreferrer">DASH</a>
-      </div>
-    </header>
-    <div></div>
-    <footer>REN · STILL KEEPING REAL</footer>
+  <!-- ==== 右侧浮冰块 ==== -->
+  <div class="ice-float float-status" id="floatStatus">
+    <div class="ice-float-text">
+      <strong>当前状态</strong>
+      <span>试着前进 · 先试着整辆 Porsche 玩玩吧。</span>
+    </div>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
-    }
+  <div class="ice-float float-plan" id="floatPlan">
+    <div class="ice-float-text">
+      <strong>未来规划</strong>
+      <span>不要牛马 · 先试着 40 岁退休吧。</span>
+    </div>
+  </div>
+
+  <div class="ice-float float-tags" id="floatTags">
+    <div class="ice-float-text">
+      <strong>关键词</strong>
+      <div class="pills">
+        <span class="pill">熬破头</span>
+        <span class="pill">能摸鱼</span>
+        <span class="pill">不会秃</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 导航 -->
+<nav class="nav-overlay">
+  <span class="brand">Ren Spazio</span>
+  <div class="nav-links">
+    <a class="nav-btn" href="https://blog.igotu.top/" target="_blank" rel="noreferrer">BLOG</a>
+    <a class="nav-btn" href="https://dash.igotu.top" target="_blank" rel="noreferrer">DASH</a>
+  </div>
+</nav>
+
+<!-- 底部 -->
+<div class="footer-overlay">REN · STILL KEEPING REAL</div>
+
+<!-- 光标 -->
+<div class="custom-cursor" id="cursor"></div>
+
+<script>
+  // ====== 冰晶粒子生成 ======
+  const particlesContainer = document.getElementById('frostParticles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.classList.add('frost-particle');
+    const size = Math.random() * 3 + 1;
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.top = (Math.random() * 100 + 100) + '%';
+    p.style.setProperty('--drift', (Math.random() - 0.5) * 60 + 'px');
+    p.style.animationDuration = (Math.random() * 12 + 8) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    particlesContainer.appendChild(p);
   }
-  </script>
-  <script type="module">
-    import * as THREE from 'three';
 
-    // ---- 渲染器 ----
-    const renderer = new THREE.WebGLRenderer({
-      canvas: document.getElementById('three-canvas'),
-      alpha: true,
-      antialias: true,
-    });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.2;
+  // ====== 鼠标追踪 ======
+  const keyLight = document.getElementById('keyLight');
+  const cursor = document.getElementById('cursor');
+  const iceStage = document.getElementById('iceStage');
+  const megalith = document.getElementById('megalith');
 
-    // ---- 场景 ----
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#f4f6fa');
-    scene.fog = new THREE.Fog('#f4f6fa', 8, 35);
+  let mx = -200, my = -200;
+  let tx = -200, ty = -200;
+  let onScreen = false;
 
-    // ---- 相机 ----
-    const camera = new THREE.PerspectiveCamera(
-      50,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      100
-    );
-    camera.position.set(0, 0.5, 8);
-    camera.lookAt(0, 0, 0);
+  document.addEventListener('pointermove', (e) => {
+    tx = e.clientX;
+    ty = e.clientY;
+    if (!onScreen) {
+      onScreen = true;
+      keyLight.style.opacity = '1';
+    }
+    // 光标
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    // 检测是否在冰块区域
+    const nearIce = checkNearIce(e.clientX, e.clientY);
+    cursor.classList.toggle('glow', nearIce);
+  });
 
-    // ---- 响应式 ----
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+  document.addEventListener('pointerleave', () => {
+    onScreen = false;
+    keyLight.style.opacity = '0';
+    iceStage.classList.remove('lit');
+  });
 
-    // ---- 环境光：冷珍珠白基调 ----
-    const ambientLight = new THREE.AmbientLight('#f4f6fa', 1.8);
-    scene.add(ambientLight);
+  // 检测鼠标是否靠近任何冰块
+  function checkNearIce(x, y) {
+    // 巨型冰块区域（粗略）
+    const mRect = megalith.getBoundingClientRect();
+    const mVisible = mRect.right > 0 && mRect.bottom > 0;
+    if (mVisible && x < mRect.right && y < mRect.bottom && x > mRect.left && y > mRect.top) {
+      return true;
+    }
+    // 浮冰块
+    const floats = document.querySelectorAll('.ice-float');
+    for (const f of floats) {
+      const r = f.getBoundingClientRect();
+      if (x > r.left && x < r.right && y > r.top && y < r.bottom) return true;
+    }
+    return false;
+  }
 
-    // ---- 半球光：天顶冰蓝白 → 地面冷灰白 ----
-    const hemiLight = new THREE.HemisphereLight('#e8f0ff', '#eceef2', 1.2);
-    scene.add(hemiLight);
+  // ====== 动画循环 ======
+  function tick() {
+    // 平滑光源
+    mx += (tx - mx) * 0.06;
+    my += (ty - my) * 0.06;
 
-    // ---- 点光源：全局鼠标光源 ----
-    const pointLight = new THREE.PointLight('#fafcff', 80, 12, 1.5);
-    pointLight.position.set(0, 2, 5);
-    scene.add(pointLight);
+    keyLight.style.left = mx + 'px';
+    keyLight.style.top = my + 'px';
 
-    // 小辅助点光源（加深立体感）
-    const fillLight = new THREE.PointLight('#e8f0ff', 15, 8, 2);
-    fillLight.position.set(-3, -1, 3);
-    scene.add(fillLight);
+    // 光源相对于巨型冰块中心的角度——驱动棱镜色散
+    const mRect = megalith.getBoundingClientRect();
+    const mcx = mRect.left + mRect.width * 0.4;
+    const mcy = mRect.top + mRect.height * 0.4;
+    const dx = mx - mcx;
+    const dy = my - mcy;
+    const distToMegalith = Math.sqrt(dx * dx + dy * dy);
+    const prismAngle = Math.atan2(dy, dx) * 180 / Math.PI;
 
-    // ---- 环境贴图（transmission材质必需） ----
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    pmremGenerator.compileEquirectangularShader();
+    megalith.style.setProperty('--prism-angle', prismAngle + 'deg');
 
-    const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color('#f4f6fa');
-    const envMap = pmremGenerator.fromScene(envScene, 0.04).texture;
-    scene.environment = envMap;
-    envScene.background = null;
+    // 光源靠近时，冰块微转向光源
+    const influence = Math.max(0, 1 - distToMegalith / 800);
+    const tiltX = (dy / window.innerHeight) * 4 * influence;
+    const tiltY = (dx / window.innerWidth) * 3 * influence;
+    megalith.style.transform = `rotate(${-6 + tiltX}deg) translateX(${tiltY * 2}px)`;
 
-    // ---- 冰块材质 ----
-    const iceMaterial = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color('#f8faff'),
-      roughness: 0.12,
-      metalness: 0.0,
-      transmission: 0.85,
-      thickness: 1.5,
-      ior: 1.31,
-      specularIntensity: 0.8,
-      clearcoat: 0.1,
-      clearcoatRoughness: 0.1,
-      envMapIntensity: 0.6,
-      transparent: true,
-      opacity: 0.92,
-    });
-
-    // ---- 冰块数据定义 ----
-    const blockDefs = [
-      { id: 'main',  w: 2.8, h: 1.8, d: 0.5,  x: -1.2, y: -0.3, z: -1.5 },
-      { id: 'status', w: 1.5, h: 1.0, d: 0.4, x: 1.6,  y: 0.8,  z: 0.5 },
-      { id: 'plan',  w: 1.5, h: 1.0, d: 0.4,  x: -0.0, y: 0.6,  z: 0.3 },
-      { id: 'tags',  w: 1.5, h: 0.85, d: 0.35, x: 1.2,  y: -1.0, z: -1.0 },
-    ];
-
-    const blocks = [];
-
-    blockDefs.forEach(def => {
-      const geo = new THREE.BoxGeometry(def.w, def.h, def.d, 4, 4, 4);
-      const mesh = new THREE.Mesh(geo, iceMaterial.clone());
-      mesh.position.set(def.x, def.y, def.z);
-      mesh.castShadow = false;
-      mesh.receiveShadow = false;
-      mesh.userData = { id: def.id, w: def.w, h: def.h, d: def.d };
-      scene.add(mesh);
-      blocks.push(mesh);
-    });
-
-    // ---- 鼠标状态 ----
-    const mouse = { x: 0, y: 0, tx: 0, ty: 0, onScreen: false };
-    const cursorEl = document.getElementById('cursor');
-
-    document.addEventListener('pointermove', (e) => {
-      mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
-      mouse.ty = -(e.clientY / window.innerHeight) * 2 + 1;
-      mouse.onScreen = true;
-      if (cursorEl) {
-        cursorEl.style.left = e.clientX + 'px';
-        cursorEl.style.top = e.clientY + 'px';
-      }
-
-      // 全局光晕跟随
-      const glow = document.getElementById('global-glow');
-      if (glow) {
-        glow.style.left = e.clientX + 'px';
-        glow.style.top = e.clientY + 'px';
-        glow.style.opacity = '1';
-      }
-
-      // 检测是否在冰块投影区域内——光标放大
-      const nearBlock = blocks.some(b => {
-        const wp = new THREE.Vector3();
-        b.getWorldPosition(wp);
-        const sp = wp.clone().project(camera);
-        const sx = (sp.x * window.innerWidth/2) + window.innerWidth/2;
-        const sy = -(sp.y * window.innerHeight/2) + window.innerHeight/2;
-        const blockW = b.userData.w * 40;
-        const blockH = b.userData.h * 40;
-        return Math.abs(e.clientX - sx) < blockW && Math.abs(e.clientY - sy) < blockH;
-      });
-
-      if (cursorEl) {
-        if (nearBlock) {
-          cursorEl.style.width = '28px';
-          cursorEl.style.height = '28px';
-          cursorEl.style.background = 'rgba(140,170,220,0.35)';
-          cursorEl.style.borderColor = 'rgba(140,170,220,0.6)';
-        } else {
-          cursorEl.style.width = '14px';
-          cursorEl.style.height = '14px';
-          cursorEl.style.background = 'rgba(100,130,180,0.25)';
-          cursorEl.style.borderColor = 'rgba(100,130,180,0.45)';
-        }
-      }
-    });
-
-    document.addEventListener('pointerleave', () => {
-      mouse.onScreen = false;
-      const glow = document.getElementById('global-glow');
-      if (glow) glow.style.opacity = '0';
-    });
-
-    // ---- 触摸事件 ----
-    document.addEventListener('touchmove', (e) => {
-      if (!e.touches.length) return;
-      mouse.tx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
-      mouse.ty = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
-      mouse.onScreen = true;
-    }, { passive: true });
-
-    document.addEventListener('touchend', () => {
-      mouse.onScreen = false;
-    });
-
-    // ---- 渲染循环 ----
-    function animate() {
-      requestAnimationFrame(animate);
-
-      // ---- 鼠标平滑 ----
-      mouse.x += (mouse.tx - mouse.x) * 0.08;
-      mouse.y += (mouse.ty - mouse.y) * 0.08;
-
-      // ---- 点光源跟随 ----
-      const lx = mouse.x * 6;
-      const ly = mouse.y * 4 + 1;
-      const lz = 4;
-      pointLight.position.lerp(new THREE.Vector3(lx, ly, lz), 0.1);
-
-      const lightTarget = mouse.onScreen ? 80 : 20;
-      pointLight.intensity += (lightTarget - pointLight.intensity) * 0.08;
-
-      // ---- 相机微动 (Task 8) ----
-      const targetCamX = mouse.x * 0.3;
-      const targetCamY = mouse.y * 0.2 + 0.5;
-      camera.position.x += (targetCamX - camera.position.x) * 0.05;
-      camera.position.y += (targetCamY - camera.position.y) * 0.05;
-      camera.lookAt(0, 0, 0);
-
-      // ---- 粒子动画 ----
-      particles.rotation.y += 0.0003;
-      particles.rotation.x += 0.0002;
-      particles.material.opacity = 0.3 + (pointLight.intensity / 80) * 0.3;
-
-      renderer.render(scene, camera);
-
-      // ---- 文字 overlay 更新 (Task 9) ----
-      updateLabels();
-      updatePrismDispersions();
+    // 棱镜色散显示
+    if (influence > 0.15) {
+      iceStage.classList.add('lit');
+    } else {
+      iceStage.classList.remove('lit');
     }
 
-    // ---- 文字 overlay 映射 ----
-    const labelMap = {
-      main: document.getElementById('label-main'),
-      status: document.getElementById('label-status'),
-      plan: document.getElementById('label-plan'),
-      tags: document.getElementById('label-tags'),
-    };
+    requestAnimationFrame(tick);
+  }
 
-    function updateLabels() {
-      const halfW = window.innerWidth / 2;
-      const halfH = window.innerHeight / 2;
+  tick();
 
-      blocks.forEach(block => {
-        const id = block.userData.id;
-        const label = labelMap[id];
-        if (!label) return;
+  // 触摸
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches.length) return;
+    tx = e.touches[0].clientX;
+    ty = e.touches[0].clientY;
+    if (!onScreen) { onScreen = true; keyLight.style.opacity = '1'; }
+  }, { passive: true });
 
-        const worldPos = new THREE.Vector3();
-        block.getWorldPosition(worldPos);
-        worldPos.z += block.userData.d / 2 + 0.1;
-
-        const screenPos = worldPos.clone().project(camera);
-        const sx = (screenPos.x * halfW) + halfW;
-        const sy = -(screenPos.y * halfH) + halfH;
-
-        const onScreen = screenPos.z < 1 && Math.abs(screenPos.x) < 1.3 && Math.abs(screenPos.y) < 1.3;
-
-        label.style.left = sx + 'px';
-        label.style.top = sy + 'px';
-        label.style.opacity = onScreen ? '1' : '0';
-      });
-    }
-
-    // ---- 棱镜色散纹理生成 ----
-    function createPrismTexture() {
-      const size = 256;
-      const canvas = document.createElement('canvas');
-      canvas.width = size;
-      canvas.height = 32;
-      const ctx = canvas.getContext('2d');
-
-      const gradient = ctx.createLinearGradient(0, 0, size, 0);
-      gradient.addColorStop(0,    '#ff5040');
-      gradient.addColorStop(0.17, '#ff9040');
-      gradient.addColorStop(0.33, '#ffe040');
-      gradient.addColorStop(0.5,  '#40e880');
-      gradient.addColorStop(0.67, '#40c0ff');
-      gradient.addColorStop(0.83, '#6050ff');
-      gradient.addColorStop(1,    '#c040ff');
-
-      ctx.fillStyle = 'transparent';
-      ctx.fillRect(0, 0, size, 32);
-
-      ctx.save();
-      ctx.globalCompositeOperation = 'screen';
-      ctx.globalAlpha = 0.5;
-
-      // R通道偏移右
-      ctx.fillStyle = gradient;
-      ctx.fillRect(3, 0, size, 32);
-      // G通道居中
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, size, 32);
-      // B通道偏移左
-      ctx.fillStyle = gradient;
-      ctx.fillRect(-3, 0, size, 32);
-
-      ctx.restore();
-      return canvas.toDataURL();
-    }
-
-    const prismTextureUrl = createPrismTexture();
-
-    // CSS注入棱镜光谱样式
-    const prismStyleEl = document.createElement('style');
-    prismStyleEl.textContent = `
-      .prism-dispersion {
-        width: var(--pw, 200px);
-        height: var(--ph, 6px);
-        background: url(${prismTextureUrl}) repeat-x;
-        background-size: auto 100%;
-        border-radius: 3px;
-        filter: blur(2px);
-        mix-blend-mode: screen;
-      }
-    `;
-    document.head.appendChild(prismStyleEl);
-
-    // ---- 棱镜色散 overlay 映射 ----
-    const prismEls = {
-      main: document.getElementById('prism-main'),
-      status: document.getElementById('prism-status'),
-      plan: document.getElementById('prism-plan'),
-      tags: document.getElementById('prism-tags'),
-    };
-
-    function updatePrismDispersions() {
-      const halfW = window.innerWidth / 2;
-      const halfH = window.innerHeight / 2;
-
-      blocks.forEach(block => {
-        const id = block.userData.id;
-        const el = prismEls[id];
-        if (!el) return;
-
-        const worldPos = new THREE.Vector3();
-        block.getWorldPosition(worldPos);
-        const lightWorldPos = new THREE.Vector3();
-        pointLight.getWorldPosition(lightWorldPos);
-
-        const dist = worldPos.distanceTo(lightWorldPos);
-        const maxDist = 6;
-        const influence = Math.max(0, 1 - dist / maxDist);
-
-        if (influence < 0.05) {
-          el.style.opacity = '0';
-          return;
-        }
-
-        const dx = lightWorldPos.x - worldPos.x;
-        const dy = lightWorldPos.y - worldPos.y;
-        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
-
-        const edgeOffset = block.userData.w * 0.55;
-        const edgeX = worldPos.x - Math.cos(Math.atan2(dy, dx)) * edgeOffset;
-        const edgeY = worldPos.y - Math.sin(Math.atan2(dy, dx)) * edgeOffset * 0.6;
-        const edgeZ = worldPos.z;
-
-        const screenPos = new THREE.Vector3(edgeX, edgeY, edgeZ).project(camera);
-        const sx = (screenPos.x * halfW) + halfW;
-        const sy = -(screenPos.y * halfH) + halfH;
-
-        const blockW = block.userData.w;
-        const pxWidth = blockW * 80;
-
-        el.style.setProperty('--pw', pxWidth + 'px');
-        el.style.setProperty('--ph', (4 + influence * 4) + 'px');
-        el.style.left = sx + 'px';
-        el.style.top = sy + 'px';
-        el.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
-        el.style.opacity = (influence * 0.7).toFixed(2);
-      });
-    }
-
-    // ---- 粒子系统 ----
-    const particlesGeo = new THREE.BufferGeometry();
-    const particleCount = 40;
-    const positions = new Float32Array(particleCount * 3);
-    const sizes = new Float32Array(particleCount);
-
-    for (let i = 0; i < particleCount; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 12;
-      positions[i * 3 + 1] = (Math.random() - 0.5) * 8;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 2;
-      sizes[i] = Math.random() * 0.04 + 0.01;
-    }
-
-    particlesGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    particlesGeo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
-
-    const particlesMat = new THREE.PointsMaterial({
-      color: '#ffffff',
-      size: 0.04,
-      transparent: true,
-      opacity: 0.5,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-    });
-
-    const particles = new THREE.Points(particlesGeo, particlesMat);
-    scene.add(particles);
-
-    // ---- 移动端适配 ----
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
-
-    if (isMobile) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-      camera.fov = 60;
-      camera.updateProjectionMatrix();
-      blocks.forEach(b => {
-        b.position.x *= 0.7;
-        b.position.y *= 0.7;
-      });
-      blockDefs.forEach(def => {
-        def.x *= 0.7;
-        def.y *= 0.7;
-      });
-    }
-
-    // ---- GSAP 入场动画 ----
-    // 入场前隐藏文字overlay
-    Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '0'; });
-
-    // 保存初始目标位置
-    const targetPositions = blocks.map(b => ({
-      mesh: b,
-      x: b.position.x,
-      y: b.position.y,
-      z: b.position.z,
-    }));
-
-    // 设置初始状态——从边缘外飞入
-    blocks.forEach((b, i) => {
-      const def = blockDefs[i];
-      b.position.x = def.x + (def.x > 0 ? 8 : -8);
-      b.position.y = def.y + (Math.random() - 0.5) * 4;
-      b.position.z = def.z + 4;
-      b.rotation.set(
-        (Math.random() - 0.5) * 1.5,
-        (Math.random() - 0.5) * 1.5,
-        (Math.random() - 0.5) * 0.8
-      );
-    });
-
-    // GSAP timeline
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-    blocks.forEach((b, i) => {
-      const target = targetPositions[i];
-      tl.to(b.position, {
-        x: target.x,
-        y: target.y,
-        z: target.z,
-        duration: 1.2,
-        ease: 'power3.out',
-      }, i * 0.18)
-      .to(b.rotation, {
-        x: 0,
-        y: 0,
-        z: 0,
-        duration: 1.2,
-        ease: 'power3.out',
-      }, i * 0.18);
-    });
-
-    // 入场完成后显示文字
-    tl.call(() => {
-      Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '1'; });
-    });
-
-    // ---- GSAP 空闲浮动 ----
-    blocks.forEach((b, i) => {
-      const baseY = targetPositions[i].y;
-      const baseZ = targetPositions[i].z;
-
-      // Y轴浮动
-      gsap.to(b.position, {
-        y: baseY + 0.25,
-        duration: 3 + i * 0.7,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: 1.5 + i * 0.2,
-      });
-
-      // Z轴微呼吸
-      gsap.to(b.position, {
-        z: baseZ + 0.3,
-        duration: 4 + i * 0.5,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: 1.5 + i * 0.2,
-      });
-
-      // 微旋转
-      gsap.to(b.rotation, {
-        y: 0.05,
-        x: 0.03,
-        duration: 5 + i * 0.8,
-        ease: 'sine.inOut',
-        yoyo: true,
-        repeat: -1,
-        delay: 1.5 + i * 0.2,
-      });
-    });
-
-    animate();
-
-    // ---- 页面可见性处理（节省资源） ----
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        gsap.globalTimeline.pause();
-      } else {
-        gsap.globalTimeline.resume();
-      }
-    });
-  </script>
+  document.addEventListener('touchend', () => {
+    onScreen = false;
+    keyLight.style.opacity = '0';
+  });
+</script>
 </body>
 </html>
