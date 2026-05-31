@@ -669,8 +669,6 @@
   }
 
   // ---- GSAP 入场动画 ----
-  Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '0'; });
-
   const targetPositions = blocks.map(b => ({
     x: b.position.x, y: b.position.y, z: b.position.z,
     rx: b.rotation.x, ry: b.rotation.y, rz: b.rotation.z,
@@ -693,9 +691,6 @@
     const t = targetPositions[i];
     tl.to(b.position, { x: t.x, y: t.y, z: t.z }, i * 0.15);
     tl.to(b.rotation, { x: t.rx, y: t.ry, z: t.rz }, i * 0.15);
-  });
-  tl.call(() => {
-    Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '1'; });
   });
 
   // ---- GSAP 空闲浮动 ----
