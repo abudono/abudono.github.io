@@ -456,6 +456,71 @@
     });
   }
 
+  // ---- 棱镜色散纹理 ----
+  function createPrismTexture() {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size; c.height = 32;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, size, 0);
+    g.addColorStop(0,    '#ff5040');
+    g.addColorStop(0.17, '#ff9040');
+    g.addColorStop(0.33, '#ffe040');
+    g.addColorStop(0.5,  '#40e880');
+    g.addColorStop(0.67, '#40c0ff');
+    g.addColorStop(0.83, '#6050ff');
+    g.addColorStop(1,    '#c040ff');
+
+    ctx.fillStyle = 'transparent';
+    ctx.fillRect(0, 0, size, 32);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = g; ctx.fillRect(3, 0, size, 32);   // R右移
+    ctx.fillStyle = g; ctx.fillRect(0, 0, size, 32);    // G居中
+    ctx.fillStyle = g; ctx.fillRect(-3, 0, size, 32);   // B左移
+    ctx.restore();
+    return c.toDataURL();
+  }
+
+  const prismTextureUrl = createPrismTexture();
+  const prismStyle = document.createElement('style');
+  prismStyle.textContent = `.prism-edge { background: url(${prismTextureUrl}) repeat-x; background-size: auto 100%; }`;
+  document.head.appendChild(prismStyle);
+
+  // ---- 棱镜色散更新 ----
+  const prismEl = document.getElementById('prismEdgeMain');
+
+  function updatePrismEdge() {
+    if (!prismEl) return;
+    const mainBlock = blocks[0];
+    const wp = new THREE.Vector3(); mainBlock.getWorldPosition(wp);
+    const lwp = new THREE.Vector3(); pointLight.getWorldPosition(lwp);
+    const dist = wp.distanceTo(lwp);
+    const influence = Math.max(0, 1 - dist / 7);
+
+    if (influence < 0.05) { prismEl.style.opacity = '0'; return; }
+
+    const dx = lwp.x - wp.x, dy = lwp.y - wp.y;
+    const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+    const edgeDist = mainBlock.userData.w * 0.48;
+    const edgeX = wp.x - Math.cos(Math.atan2(dy, dx)) * edgeDist;
+    const edgeY = wp.y - Math.sin(Math.atan2(dy, dx)) * edgeDist * 0.5;
+
+    const sp = new THREE.Vector3(edgeX, edgeY, wp.z).project(camera);
+    const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2;
+    const sx = (sp.x * halfW) + halfW;
+    const sy = -(sp.y * halfH) + halfH;
+
+    const pxWidth = mainBlock.userData.w * 85;
+    prismEl.style.setProperty('--pw', pxWidth + 'px');
+    prismEl.style.setProperty('--ph', (4 + influence * 4) + 'px');
+    prismEl.style.left = sx + 'px';
+    prismEl.style.top = sy + 'px';
+    prismEl.style.transform = `translate(-50%,-50%) rotate(${angle}deg)`;
+    prismEl.style.opacity = (influence * 0.65).toFixed(2);
+  }
+
   // ---- 渲染循环 ----
   function animate() {
     requestAnimationFrame(animate);
@@ -485,7 +550,69 @@
 
     renderer.render(scene, camera);
     updateLabels();
+    updatePrismEdge();
   }
+
+  // ---- GSAP 入场动画 ----
+  Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '0'; });
+
+  const targetPositions = blocks.map(b => ({
+    x: b.position.x, y: b.position.y, z: b.position.z,
+    rx: b.rotation.x, ry: b.rotation.y, rz: b.rotation.z,
+  }));
+
+  blocks.forEach((b, i) => {
+    const t = targetPositions[i];
+    b.position.x = t.x + (t.x > 0 ? 10 : -10);
+    b.position.y = t.y + (Math.random() - 0.5) * 5;
+    b.position.z = t.z + 5;
+    b.rotation.set(
+      (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 2,
+      (Math.random() - 0.5) * 1.2
+    );
+  });
+
+  const tl = gsap.timeline({ defaults: { ease: 'power3.out', duration: 1.1 } });
+  blocks.forEach((b, i) => {
+    const t = targetPositions[i];
+    tl.to(b.position, { x: t.x, y: t.y, z: t.z }, i * 0.15);
+    tl.to(b.rotation, { x: t.rx, y: t.ry, z: t.rz }, i * 0.15);
+  });
+  tl.call(() => {
+    Object.values(labelMap).forEach(el => { if (el) el.style.opacity = '1'; });
+  });
+
+  // ---- GSAP 空闲浮动 ----
+  tl.call(() => {
+    blocks.forEach((b, i) => {
+      const t = targetPositions[i];
+      gsap.to(b.position, {
+        y: t.y + 0.3, duration: 3.5 + i * 0.6,
+        ease: 'sine.inOut', yoyo: true, repeat: -1,
+      });
+      gsap.to(b.rotation, {
+        y: t.ry + 0.04, x: t.rx + 0.02,
+        duration: 4.5 + i * 0.7,
+        ease: 'sine.inOut', yoyo: true, repeat: -1,
+      });
+    });
+  });
+
+  // ---- Raycaster点击 ----
+  const raycaster = new THREE.Raycaster();
+  const mouse2D = new THREE.Vector2();
+  const clickableBlocks = blocks.filter(b => b.userData.url);
+
+  document.addEventListener('click', (e) => {
+    mouse2D.x = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse2D.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    raycaster.setFromCamera(mouse2D, camera);
+    const hits = raycaster.intersectObjects(clickableBlocks);
+    if (hits.length > 0 && hits[0].object.userData.url) {
+      window.open(hits[0].object.userData.url, '_blank', 'noreferrer');
+    }
+  });
 
   animate();
 </script>
