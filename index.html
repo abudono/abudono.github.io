@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#c8e0f2">
+<meta name="theme-color" content="#1e78b8">
 <title>Ren</title>
 <meta name="description" content="Ren 的状态与入口。">
 <link rel="shortcut icon" href="./index/favicon.ico">
@@ -18,12 +18,12 @@
 
   body {
     background:
-      radial-gradient(ellipse at 20% 30%, rgba(100,180,225,0.4) 0%, transparent 50%),
-      radial-gradient(ellipse at 75% 20%, rgba(70,160,215,0.3) 0%, transparent 55%),
-      radial-gradient(ellipse at 40% 70%, rgba(90,170,220,0.35) 0%, transparent 50%),
-      radial-gradient(ellipse at 85% 80%, rgba(60,150,210,0.25) 0%, transparent 45%),
-      linear-gradient(180deg, #a8d4f0 0%, #8cc4e8 25%, #97ccec 55%, #7eb8dd 100%),
-      #8cc4e8;
+      radial-gradient(ellipse at 25% 25%, rgba(80,170,230,0.45) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 30%, rgba(50,150,220,0.35) 0%, transparent 55%),
+      radial-gradient(ellipse at 40% 75%, rgba(70,160,225,0.4) 0%, transparent 48%),
+      radial-gradient(ellipse at 85% 80%, rgba(40,140,210,0.3) 0%, transparent 45%),
+      linear-gradient(180deg, #2888c8 0%, #1e78b8 30%, #2580c0 60%, #1870b0 100%),
+      #2080c0;
     font-family: var(--font);
     min-height: 100vh;
     overflow: hidden;
@@ -35,10 +35,12 @@
   .ice-cracks {
     position: fixed;
     inset: 0;
-    z-index: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
     pointer-events: none;
-    opacity: 0.35;
-    mix-blend-mode: overlay;
+    opacity: 0.5;
+    mix-blend-mode: soft-light;
   }
     position: fixed;
     inset: 0;
@@ -61,8 +63,8 @@
     font-size: 10px;
     letter-spacing: 0.35em;
     margin-bottom: 8px;
-    color: rgba(255,255,255,0.55);
-    text-shadow: 1px 1px 0 rgba(255,255,255,0.2), -0.5px -0.5px 0 rgba(0,0,0,0.18);
+    color: rgba(255,255,255,0.7);
+    text-shadow: 0 0 8px rgba(255,255,255,0.2);
   }
 
   .block-label h1 {
@@ -71,15 +73,15 @@
     letter-spacing: 0.08em;
     line-height: 1.1;
     margin-bottom: 12px;
-    color: rgba(255,255,255,0.75);
-    text-shadow: 2px 2px 0 rgba(255,255,255,0.25), -0.5px -0.5px 0 rgba(0,0,0,0.2);
+    color: rgba(255,255,255,0.85);
+    text-shadow: 0 0 12px rgba(255,255,255,0.3);
   }
 
   .block-label p {
     font-size: 12px;
     line-height: 1.7;
-    color: rgba(255,255,255,0.55);
-    text-shadow: 0.5px 0.5px 0 rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    text-shadow: 0 0 6px rgba(255,255,255,0.15);
   }
 
   .block-label .side-title {
@@ -89,15 +91,16 @@
     text-transform: uppercase;
     font-weight: 400;
     margin-bottom: 5px;
-    color: rgba(255,255,255,0.55);
-    text-shadow: 0.5px 0.5px 0 rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+    text-shadow: 0 0 6px rgba(255,255,255,0.2);
   }
 
   .block-label .side-text {
     font-size: 11px;
     line-height: 1.5;
-    color: rgba(255,255,255,0.5);
-    text-shadow: 0.3px 0.3px 0 rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.65);
+    white-space: nowrap;
+    text-shadow: 0 0 4px rgba(255,255,255,0.15);
   }
 
   .block-label .pills {
@@ -111,11 +114,11 @@
   .block-label .pill {
     padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.25);
+    border: 1px solid rgba(255,255,255,0.35);
     font-size: 10px;
-    color: rgba(255,255,255,0.6);
-    background: rgba(255,255,255,0.1);
-    text-shadow: 0.3px 0.3px 0 rgba(255,255,255,0.1);
+    color: rgba(255,255,255,0.7);
+    background: rgba(255,255,255,0.12);
+    white-space: nowrap;
   }
 
   /* 棱镜色散 overlay */
@@ -201,43 +204,32 @@
 </head>
 <body>
 
-<svg class="ice-cracks" aria-hidden="true" preserveAspectRatio="none">
-  <defs>
-    <filter id="crack-filter" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" seed="2" result="noise"/>
-      <feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
-      <feComponentTransfer in="gray" result="lines">
-        <feFuncA type="linear" slope="1.5" intercept="-0.3"/>
-      </feComponentTransfer>
-      <feComposite in="lines" in2="SourceGraphic" operator="in"/>
-    </filter>
-    <filter id="crack-glow">
-      <feGaussianBlur stdDeviation="0.5"/>
-    </filter>
-  </defs>
-  <rect width="100%" height="100%" filter="url(#crack-filter)" opacity="0.3"/>
-  <!-- 大裂纹 -->
-  <g opacity="0.25" stroke="rgba(255,255,255,0.4)" fill="none" stroke-width="1.2" filter="url(#crack-glow)">
-    <path d="M0,120 Q80,140 150,100 T350,80 T600,150"/>
-    <path d="M0,300 Q120,280 200,320 T450,280 T800,350"/>
-    <path d="M80,0 Q70,100 120,180 T100,350 T150,600"/>
-    <path d="M400,0 Q380,80 420,160 T390,300 T430,500"/>
-    <path d="M700,0 Q720,90 680,180 T730,350"/>
-    <path d="M200,200 Q280,190 320,240 T450,220 T550,280 T650,250"/>
-    <path d="M500,350 Q530,400 500,480 T540,600"/>
-    <path d="M280,500 Q320,480 360,520 T420,490 T480,530"/>
-  </g>
-  <!-- 细裂纹分支 -->
-  <g opacity="0.15" stroke="rgba(255,255,255,0.3)" fill="none" stroke-width="0.5">
-    <path d="M150,100 L180,60 L170,30"/>
-    <path d="M350,80 L380,50 L420,40"/>
-    <path d="M200,320 L230,360 L250,400"/>
-    <path d="M450,280 L480,310 L500,350"/>
-    <path d="M120,180 L90,200 L60,190"/>
-    <path d="M420,160 L450,170 L480,140"/>
-    <path d="M320,240 L340,270"/>
-    <path d="M360,520 L380,560"/>
-    <path d="M500,480 L520,510 L510,550"/>
+<svg class="ice-cracks" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 600">
+  <!-- 冰裂纹 — 白色半透明线条 -->
+  <g fill="none" stroke="rgba(255,255,255,0.25)" stroke-linecap="round">
+    <!-- 主裂纹 -->
+    <path d="M-20,80 Q120,110 200,70 T450,50 T700,120 T950,90" stroke-width="2.5"/>
+    <path d="M-20,350 Q100,320 220,360 T500,300 T780,380 T1050,340" stroke-width="2"/>
+    <path d="M50,-20 Q80,100 60,220 T100,420 T50,650" stroke-width="2.5"/>
+    <path d="M400,-20 Q380,120 430,220 T380,400 T440,650" stroke-width="2"/>
+    <path d="M750,-20 Q770,100 720,200 T780,380 T730,650" stroke-width="2"/>
+    <path d="M180,200 Q280,180 340,240 T500,210 T600,290 T720,240" stroke-width="1.8"/>
+    <path d="M520,380 Q560,430 510,500 T560,620" stroke-width="1.8"/>
+    <path d="M300,520 Q350,480 400,530 T480,480 T560,540" stroke-width="1.5"/>
+    <!-- 分支细纹 -->
+    <path d="M200,70 L240,30 L230,0" stroke-width="1"/>
+    <path d="M450,50 L490,20 L520,10" stroke-width="1"/>
+    <path d="M60,220 L30,250 L20,280" stroke-width="0.8"/>
+    <path d="M430,220 L460,250 L480,280" stroke-width="0.8"/>
+    <path d="M340,240 L370,270 L360,310" stroke-width="0.8"/>
+    <path d="M600,290 L630,320" stroke-width="0.8"/>
+    <path d="M400,530 L420,570 L410,610" stroke-width="0.8"/>
+    <!-- 更细的微纹 -->
+    <path d="M120,110 L140,130 L135,155" stroke-width="0.5"/>
+    <path d="M500,300 L520,320 L510,340" stroke-width="0.5"/>
+    <path d="M700,120 L680,140 L685,170" stroke-width="0.5"/>
+    <path d="M250,0 L260,25 L255,45" stroke-width="0.5"/>
+    <path d="M850,0 L840,20 L845,35" stroke-width="0.5"/>
   </g>
 </svg>
 
@@ -304,8 +296,8 @@
 
   // ---- 场景 ----
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#8cc4e8');
-  scene.fog = new THREE.Fog('#8cc4e8', 10, 40);
+  scene.background = new THREE.Color('#2080c0');
+  scene.fog = new THREE.Fog('#2080c0', 12, 38);
 
   // ---- 相机 ----
   const camera = new THREE.PerspectiveCamera(
@@ -333,7 +325,7 @@
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#8cc4e8');
+  envScene.background = new THREE.Color('#2080c0');
   const envMap = pmrem.fromScene(envScene, 0.04).texture;
   scene.environment = envMap;
 
