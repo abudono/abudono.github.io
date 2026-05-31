@@ -42,8 +42,12 @@
     opacity: 0.5;
     mix-blend-mode: soft-light;
   }
+
+  #three-canvas {
     position: fixed;
     inset: 0;
+    width: 100%;
+    height: 100%;
     z-index: 0;
     pointer-events: none;
   }
@@ -236,7 +240,7 @@
 <canvas id="three-canvas"></canvas>
 
 <!-- 文字 overlays -->
-<div class="block-label" id="label-main" style="left:300px;top:200px;opacity:1;display:block;z-index:9999;color:#fff;font-size:28px;">
+<div class="block-label" id="label-main">
   <div class="tagline">QUIET BUILD · 2099</div>
   <h1>Ren</h1>
   <p>我叫阿布都诺，正在收束噪音、打磨情绪，<br>只留下必要的信号。<br>能在这片海里留下痕迹真是太好了。</p>
@@ -244,12 +248,12 @@
 
 <div class="block-label" id="label-status">
   <div class="side-title">当前状态</div>
-  <div class="side-text">试着前进 · 先试着整辆 Porsche 玩玩吧。</div>
+  <div class="side-text">试着前进 ·<br>先试着整辆<br>Porsche 玩玩吧。</div>
 </div>
 
 <div class="block-label" id="label-plan">
   <div class="side-title">未来规划</div>
-  <div class="side-text">不要牛马 · 先试着 40 岁退休吧。</div>
+  <div class="side-text">不要牛马 ·<br>先试着 40 岁<br>退休吧。</div>
 </div>
 
 <div class="block-label" id="label-tags">
@@ -501,25 +505,32 @@
   };
 
   function updateLabels() {
-    // 调试：先固定所有标签到屏幕可见位置
-    const positions = [
-      { x: 300, y: 200 },  // main
-      { x: window.innerWidth - 200, y: 150 }, // status
-      { x: window.innerWidth - 200, y: 350 }, // plan
-      { x: window.innerWidth - 200, y: 550 }, // tags
-      { x: 200, y: window.innerHeight - 150 }, // blog
-      { x: window.innerWidth/2, y: window.innerHeight - 100 }, // dash
-    ];
-    const ids = ['main', 'status', 'plan', 'tags', 'blog', 'dash'];
+    const halfW = window.innerWidth / 2;
+    const halfH = window.innerHeight / 2;
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
 
-    ids.forEach((id, i) => {
-      const el = labelMap[id];
+    blocks.forEach(block => {
+      const el = labelMap[block.userData.id];
       if (!el) return;
-      el.style.left = positions[i].x + 'px';
-      el.style.top = positions[i].y + 'px';
+
+      const worldPosition = new THREE.Vector3();
+      block.getWorldPosition(worldPosition);
+      const screenPosition = worldPosition.project(camera);
+
+      if (!Number.isFinite(screenPosition.x) || !Number.isFinite(screenPosition.y)) {
+        el.style.opacity = '0';
+        return;
+      }
+
+      const sx = screenPosition.x * halfW + halfW;
+      const sy = -screenPosition.y * halfH + halfH;
+
+      el.style.left = sx + 'px';
+      el.style.top = sy + 'px';
       el.style.opacity = '1';
-      el.style.display = '';
-      el.style.zIndex = '999';
+      el.style.display = 'block';
+      el.style.visibility = 'visible';
     });
   }
 
