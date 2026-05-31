@@ -12,23 +12,89 @@
 <style>
   :root {
     --font: "YingHuaYunLuo","HarmonyOS Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --ice-ink: rgba(242, 250, 255, 0.92);
+    --ice-muted: rgba(210, 236, 255, 0.72);
+    --ice-faint: rgba(184, 222, 248, 0.48);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
     background:
-      radial-gradient(ellipse at 25% 25%, rgba(80,170,230,0.45) 0%, transparent 50%),
-      radial-gradient(ellipse at 70% 30%, rgba(50,150,220,0.35) 0%, transparent 55%),
-      radial-gradient(ellipse at 40% 75%, rgba(70,160,225,0.4) 0%, transparent 48%),
-      radial-gradient(ellipse at 85% 80%, rgba(40,140,210,0.3) 0%, transparent 45%),
-      linear-gradient(180deg, #2888c8 0%, #1e78b8 30%, #2580c0 60%, #1870b0 100%),
-      #2080c0;
+      radial-gradient(ellipse at 18% 18%, rgba(124,213,255,0.32) 0%, transparent 38%),
+      radial-gradient(ellipse at 82% 16%, rgba(204,244,255,0.20) 0%, transparent 34%),
+      radial-gradient(ellipse at 58% 68%, rgba(66,162,223,0.26) 0%, transparent 46%),
+      linear-gradient(140deg, #071827 0%, #0a3152 38%, #0c5a87 68%, #0b2a48 100%),
+      #071827;
     font-family: var(--font);
     min-height: 100vh;
     overflow: hidden;
     letter-spacing: 0.04em;
     cursor: none;
+    color: var(--ice-ink);
+  }
+
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  body::before {
+    z-index: 1;
+    background:
+      linear-gradient(112deg, transparent 0 28%, rgba(196,244,255,0.18) 34%, transparent 41% 100%),
+      linear-gradient(74deg, transparent 0 51%, rgba(100,205,255,0.12) 57%, transparent 63% 100%),
+      radial-gradient(circle at 52% 44%, rgba(218,250,255,0.16), transparent 23%),
+      radial-gradient(circle at 8% 90%, rgba(41,126,180,0.32), transparent 36%);
+    mix-blend-mode: screen;
+    animation: auroraDrift 18s ease-in-out infinite alternate;
+  }
+
+  body::after {
+    z-index: 12;
+    background:
+      radial-gradient(ellipse at center, transparent 0 47%, rgba(2,8,18,0.32) 78%, rgba(0,4,12,0.58) 100%),
+      linear-gradient(180deg, rgba(255,255,255,0.06), transparent 18% 82%, rgba(7,18,32,0.24));
+  }
+
+  @keyframes auroraDrift {
+    0% { transform: translate3d(-1.4%, -1%, 0) scale(1.02); opacity: 0.72; }
+    100% { transform: translate3d(1.6%, 1%, 0) scale(1.06); opacity: 1; }
+  }
+
+  .cryo-haze,
+  .ice-dust {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .cryo-haze {
+    z-index: 3;
+    background:
+      radial-gradient(ellipse at 27% 48%, rgba(230,251,255,0.16), transparent 28%),
+      radial-gradient(ellipse at 75% 41%, rgba(168,225,255,0.13), transparent 30%),
+      linear-gradient(90deg, rgba(255,255,255,0.04), transparent 28% 70%, rgba(174,229,255,0.05));
+    filter: blur(22px);
+    mix-blend-mode: screen;
+  }
+
+  .ice-dust {
+    z-index: 11;
+    opacity: 0.55;
+    background-image:
+      radial-gradient(circle, rgba(238,252,255,0.74) 0 1px, transparent 1.4px),
+      radial-gradient(circle, rgba(118,214,255,0.34) 0 1px, transparent 1.5px);
+    background-size: 86px 86px, 137px 137px;
+    background-position: 0 0, 41px 17px;
+    animation: dustFloat 28s linear infinite;
+  }
+
+  @keyframes dustFloat {
+    to { background-position: 0 -260px, 41px -190px; }
   }
 
   /* 冰裂纹 SVG overlay */
@@ -37,10 +103,11 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 1;
+    z-index: 5;
     pointer-events: none;
-    opacity: 0.5;
-    mix-blend-mode: soft-light;
+    opacity: 0.42;
+    mix-blend-mode: screen;
+    filter: drop-shadow(0 0 10px rgba(202,239,255,0.18));
   }
 
   #three-canvas {
@@ -48,7 +115,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 0;
+    z-index: 2;
     pointer-events: none;
   }
 
@@ -56,55 +123,112 @@
   .block-label {
     position: fixed;
     pointer-events: none;
-    z-index: 100;
+    z-index: 20;
     transform: translate(-50%, -50%);
     text-align: center;
     will-change: left, top, opacity;
     transition: opacity 0.15s ease;
+    filter: drop-shadow(0 10px 22px rgba(0,20,42,0.24));
+    isolation: isolate;
+  }
+
+  .block-label::before {
+    content: "";
+    position: absolute;
+    inset: -18px -24px;
+    z-index: -1;
+    border-radius: 999px;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(227,252,255,0.18), transparent 58%),
+      linear-gradient(90deg, transparent, rgba(155,225,255,0.12), transparent);
+    border: 1px solid rgba(225,250,255,0.08);
+    filter: blur(0.2px);
+    opacity: 0.72;
+    mix-blend-mode: screen;
+  }
+
+  #label-main::before {
+    inset: -30px -42px;
+    border-radius: 46% 54% 48% 52% / 42% 48% 52% 58%;
+    background:
+      radial-gradient(ellipse at 50% 44%, rgba(255,255,255,0.18), transparent 52%),
+      radial-gradient(ellipse at 48% 55%, rgba(91,205,255,0.16), transparent 62%);
+    opacity: 0.86;
+  }
+
+  .block-label.is-interactive::before {
+    inset: -26px -34px;
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.34), transparent 46%),
+      radial-gradient(ellipse at 50% 50%, rgba(92,218,255,0.34), transparent 67%);
+    border-color: rgba(224,251,255,0.26);
+    box-shadow: 0 0 26px rgba(124,226,255,0.28), 0 0 64px rgba(53,194,255,0.16);
+    opacity: 1;
+  }
+
+  .block-label.is-interactive .side-title,
+  .block-label.is-interactive .side-text {
+    color: rgba(255,255,255,0.96);
+    text-shadow:
+      0 0 4px rgba(255,255,255,0.72),
+      0 0 18px rgba(145,232,255,0.74),
+      0 0 36px rgba(57,200,255,0.42);
+  }
+
+  .block-label.clickable-label {
+    pointer-events: auto;
+    cursor: none;
   }
 
   .block-label .tagline {
     font-size: 10px;
-    letter-spacing: 0.35em;
-    margin-bottom: 8px;
-    color: rgba(255,255,255,0.75);
-    text-shadow: 0 0 6px rgba(0,0,0,0.5), 0 0 8px rgba(255,255,255,0.2);
+    letter-spacing: 0.54em;
+    margin-bottom: 10px;
+    color: rgba(205,239,255,0.72);
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(169,230,255,0.42), 0 0 24px rgba(255,255,255,0.28);
   }
 
   .block-label h1 {
-    font-size: clamp(30px, 4.5vw, 50px);
+    font-size: clamp(52px, 7.5vw, 96px);
     font-weight: 300;
-    letter-spacing: 0.08em;
-    line-height: 1.1;
-    margin-bottom: 12px;
-    color: rgba(255,255,255,0.9);
-    text-shadow: 0 0 10px rgba(0,0,0,0.5), 0 0 14px rgba(255,255,255,0.35);
+    letter-spacing: 0.055em;
+    line-height: 0.92;
+    margin-bottom: 16px;
+    color: transparent;
+    background: linear-gradient(180deg, #ffffff 0%, #d8f5ff 45%, rgba(117,212,255,0.9) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    text-shadow:
+      0 0 2px rgba(255,255,255,0.72),
+      0 0 22px rgba(156,226,255,0.58),
+      0 16px 34px rgba(0,22,48,0.46);
   }
 
   .block-label p {
     font-size: 12px;
-    line-height: 1.7;
-    color: rgba(255,255,255,0.75);
-    text-shadow: 0 0 4px rgba(0,0,0,0.5), 0 0 6px rgba(255,255,255,0.15);
+    line-height: 1.9;
+    color: var(--ice-muted);
+    text-shadow: 0 0 9px rgba(199,241,255,0.38), 0 0 18px rgba(0,28,58,0.76);
   }
 
   .block-label .side-title {
     display: block;
     font-size: 9px;
-    letter-spacing: 0.22em;
+    letter-spacing: 0.34em;
     text-transform: uppercase;
-    font-weight: 400;
-    margin-bottom: 5px;
-    color: rgba(255,255,255,0.8);
-    text-shadow: 0 0 6px rgba(0,0,0,0.5), 0 0 8px rgba(255,255,255,0.3);
+    font-weight: 500;
+    margin-bottom: 7px;
+    color: rgba(232,251,255,0.84);
+    text-shadow: 0 0 9px rgba(180,235,255,0.52), 0 0 18px rgba(255,255,255,0.22);
   }
 
   .block-label .side-text {
     font-size: 11px;
-    line-height: 1.5;
-    color: rgba(255,255,255,0.75);
+    line-height: 1.65;
+    color: var(--ice-muted);
     white-space: nowrap;
-    text-shadow: 0 0 4px rgba(0,0,0,0.5), 0 0 6px rgba(255,255,255,0.2);
+    text-shadow: 0 0 7px rgba(184,234,255,0.34), 0 0 16px rgba(0,18,42,0.74);
   }
 
   .block-label .pills {
@@ -118,10 +242,11 @@
   .block-label .pill {
     padding: 3px 9px;
     border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.35);
+    border: 1px solid rgba(228,251,255,0.42);
     font-size: 10px;
-    color: rgba(255,255,255,0.7);
-    background: rgba(255,255,255,0.12);
+    color: rgba(231,250,255,0.78);
+    background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(126,218,255,0.10));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 0 14px rgba(115,210,255,0.15);
     white-space: nowrap;
   }
 
@@ -129,14 +254,15 @@
   .prism-edge {
     position: fixed;
     pointer-events: none;
-    z-index: 5;
+    z-index: 14;
     opacity: 0;
     will-change: left, top, transform, opacity;
     width: var(--pw, 250px);
     height: var(--ph, 6px);
     border-radius: 3px;
-    filter: blur(2px);
+    filter: blur(2px) saturate(1.35);
     mix-blend-mode: screen;
+    box-shadow: 0 0 22px rgba(142,225,255,0.35);
   }
 
   /* 品牌 */
@@ -144,25 +270,27 @@
     position: fixed;
     top: 22px;
     left: clamp(20px,5vw,48px);
-    z-index: 50;
+    z-index: 30;
     font-size: 13px;
-    letter-spacing: 0.35em;
+    letter-spacing: 0.54em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.45);
+    color: rgba(217,247,255,0.56);
     pointer-events: none;
+    text-shadow: 0 0 16px rgba(162,229,255,0.35);
   }
 
   /* 底部 */
   .footer-overlay {
     position: fixed;
     bottom: 0; left: 0; right: 0;
-    z-index: 50;
+    z-index: 30;
     padding: 16px;
     text-align: center;
     font-size: 11px;
     letter-spacing: 0.3em;
-    color: rgba(255,255,255,0.35);
+    color: rgba(210,242,255,0.42);
     pointer-events: none;
+    text-shadow: 0 0 18px rgba(151,221,255,0.28);
   }
 
   /* 光标 */
@@ -170,10 +298,10 @@
     position: fixed;
     width: 10px; height: 10px;
     border-radius: 50%;
-    background: rgba(200,225,245,0.5);
-    border: 1px solid rgba(180,210,240,0.6);
+    background: rgba(218,246,255,0.58);
+    border: 1px solid rgba(211,246,255,0.72);
     pointer-events: none;
-    z-index: 200;
+    z-index: 40;
     transform: translate(-50%, -50%);
     transition: width 0.2s ease, height 0.2s ease, background 0.2s ease;
     mix-blend-mode: screen;
@@ -183,7 +311,7 @@
     width: 28px; height: 28px;
     background: rgba(220,240,255,0.2);
     border-color: rgba(200,230,250,0.4);
-    box-shadow: 0 0 30px rgba(200,230,255,0.4);
+    box-shadow: 0 0 30px rgba(180,235,255,0.5), 0 0 70px rgba(88,205,255,0.22);
   }
 
   /* 响应式 */
@@ -207,6 +335,9 @@
 </style>
 </head>
 <body>
+
+<div class="cryo-haze" aria-hidden="true"></div>
+<div class="ice-dust" aria-hidden="true"></div>
 
 <svg class="ice-cracks" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 600">
   <!-- 冰裂纹 — 白色半透明线条 -->
@@ -296,12 +427,12 @@
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.1;
+  renderer.toneMappingExposure = 1.28;
 
   // ---- 场景 ----
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#2080c0');
-  scene.fog = new THREE.Fog('#2080c0', 12, 38);
+  scene.background = null;
+  scene.fog = new THREE.Fog('#071827', 10, 34);
 
   // ---- 相机 ----
   const camera = new THREE.PerspectiveCamera(
@@ -311,25 +442,34 @@
   camera.lookAt(0, 0, 0);
 
   // ---- 灯光 ----
-  const ambientLight = new THREE.AmbientLight('#f0f4f8', 2.0);
+  const ambientLight = new THREE.AmbientLight('#cfefff', 1.35);
   scene.add(ambientLight);
 
-  const hemiLight = new THREE.HemisphereLight('#e0ecff', '#e8ecf2', 1.3);
+  const hemiLight = new THREE.HemisphereLight('#e8fbff', '#123552', 1.55);
   scene.add(hemiLight);
 
-  const pointLight = new THREE.PointLight('#f8fcff', 80, 16, 1.3);
-  pointLight.position.set(2, 3, 6);
+  const pointLight = new THREE.PointLight('#f8fdff', 105, 18, 1.22);
+  pointLight.position.set(2, 3.2, 6);
   scene.add(pointLight);
 
-  const fillLight = new THREE.PointLight('#e0ecff', 15, 10, 2);
-  fillLight.position.set(-3, -1, 3);
+  const fillLight = new THREE.PointLight('#68d7ff', 24, 12, 2);
+  fillLight.position.set(-4, -1.4, 3.4);
   scene.add(fillLight);
+
+  const rimLight = new THREE.PointLight('#ffffff', 34, 15, 2.1);
+  rimLight.position.set(-5.5, 4.3, -1.5);
+  scene.add(rimLight);
+
+  const archiveBeam = new THREE.SpotLight('#b7f1ff', 46, 22, 0.42, 0.82, 1.5);
+  archiveBeam.position.set(0.5, 6.5, 7.5);
+  archiveBeam.target.position.set(-1.2, 0.2, -1.2);
+  scene.add(archiveBeam, archiveBeam.target);
 
   // ---- 环境贴图（transmission材质必需） ----
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#2080c0');
+  envScene.background = new THREE.Color('#0b3558');
   const envMap = pmrem.fromScene(envScene, 0.04).texture;
   scene.environment = envMap;
 
@@ -384,21 +524,31 @@
 
   // ---- 冰块材质 ----
   const iceMaterialBase = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color('#d4eaf8'),
-    roughness: 0.10,
+    color: new THREE.Color('#bfe9fb'),
+    roughness: 0.08,
     roughnessMap: frostRoughness,
     metalness: 0.0,
-    transmission: 0.85,
-    thickness: 1.0,
+    transmission: 0.9,
+    thickness: 1.25,
     ior: 1.31,
-    specularIntensity: 0.8,
-    clearcoat: 0.12,
-    clearcoatRoughness: 0.08,
-    envMapIntensity: 0.5,
-    attenuationColor: new THREE.Color('#58b8e0'),
-    attenuationDistance: 1.8,
+    specularIntensity: 1.0,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.05,
+    envMapIntensity: 0.82,
+    attenuationColor: new THREE.Color('#45c6f4'),
+    attenuationDistance: 1.45,
+    emissive: new THREE.Color('#0a3958'),
+    emissiveIntensity: 0.08,
     transparent: true,
-    opacity: 0.95,
+    opacity: 0.88,
+  });
+
+  const iceEdgeMaterial = new THREE.LineBasicMaterial({
+    color: '#dff8ff',
+    transparent: true,
+    opacity: 0.36,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
   });
 
   // ---- 冰块定义 ----
@@ -420,10 +570,11 @@
     const mat = iceMaterialBase.clone();
     // 主冰块微调——更厚更蓝
     if (id === 'main') {
-      mat.thickness = 2.0;
-      mat.attenuationColor = new THREE.Color('#30a0d0');
-      mat.attenuationDistance = 1.3;
-      mat.roughness = 0.07;
+      mat.thickness = 2.25;
+      mat.attenuationColor = new THREE.Color('#20b5e8');
+      mat.attenuationDistance = 1.15;
+      mat.roughness = 0.055;
+      mat.emissiveIntensity = 0.12;
     }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(px, py, pz);
@@ -431,17 +582,28 @@
     mesh.userData = { id, w, h, d, baseX: px, baseY: py, baseZ: pz, baseRotX: rotX || 0, baseRotY: rotY || 0, baseRotZ: rotZ,
       url: id === 'blog' ? 'https://blog.igotu.top/' :
            id === 'dash' ? 'https://dash.igotu.top' : null };
+
+    const edge = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geo, 24),
+      iceEdgeMaterial.clone()
+    );
+    edge.material.opacity = id === 'main' ? 0.42 : 0.32;
+    edge.userData.hoverBoost = 0;
+    mesh.add(edge);
+
     scene.add(mesh);
     blocks.push(mesh);
   });
 
   // ---- 鼠标状态 ----
-  const mouse = { x: 0, y: 0, tx: 0, ty: 0, onScreen: false };
+  const mouse = { x: 0, y: 0, tx: 0, ty: 0, sx: window.innerWidth / 2, sy: window.innerHeight / 2, onScreen: false };
   const cursorEl = document.getElementById('cursor');
 
   document.addEventListener('pointermove', (e) => {
     mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
     mouse.ty = -(e.clientY / window.innerHeight) * 2 + 1;
+    mouse.sx = e.clientX;
+    mouse.sy = e.clientY;
     mouse.onScreen = true;
     if (cursorEl) {
       cursorEl.style.left = e.clientX + 'px';
@@ -463,6 +625,9 @@
 
   document.addEventListener('pointerleave', () => {
     mouse.onScreen = false;
+    labelHoveredBlock = null;
+    setClickableHover(hoveredBlock, false);
+    hoveredBlock = null;
   });
 
   // ---- 触摸 ----
@@ -470,6 +635,8 @@
     if (!e.touches.length) return;
     mouse.tx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
     mouse.ty = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+    mouse.sx = e.touches[0].clientX;
+    mouse.sy = e.touches[0].clientY;
     mouse.onScreen = true;
   }, { passive: true });
 
@@ -479,20 +646,22 @@
 
   // ---- 冰晶粒子 ----
   const pGeo = new THREE.BufferGeometry();
-  const pCount = 50;
+  const pCount = 140;
   const pPositions = new Float32Array(pCount * 3);
   for (let i = 0; i < pCount; i++) {
-    pPositions[i * 3] = (Math.random() - 0.5) * 14;
-    pPositions[i * 3 + 1] = (Math.random() - 0.5) * 10;
-    pPositions[i * 3 + 2] = (Math.random() - 0.5) * 8 - 2;
+    pPositions[i * 3] = (Math.random() - 0.5) * 16;
+    pPositions[i * 3 + 1] = (Math.random() - 0.5) * 11;
+    pPositions[i * 3 + 2] = (Math.random() - 0.5) * 9 - 2.4;
   }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
   const pMat = new THREE.PointsMaterial({
-    color: '#d0e4f8', size: 0.06, transparent: true, opacity: 0.35,
+    color: '#d8f7ff', size: 0.052, transparent: true, opacity: 0.46,
     blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
   });
   const particles = new THREE.Points(pGeo, pMat);
   scene.add(particles);
+
+  const clock = new THREE.Clock();
 
   // ---- 文字 overlay 映射 ----
   const labelMap = {
@@ -659,7 +828,7 @@
     const ly = mouse.y * 5 + 1;
     const lz = 5;
     pointLight.position.lerp(new THREE.Vector3(lx, ly, lz), 0.08);
-    pointLight.intensity += ((mouse.onScreen ? 80 : 20) - pointLight.intensity) * 0.06;
+    pointLight.intensity += ((mouse.onScreen ? 108 : 32) - pointLight.intensity) * 0.06;
 
     // 相机微动
     const tcx = mouse.x * 0.4;
@@ -669,9 +838,17 @@
     camera.lookAt(0, 0, 0);
 
     // 粒子
+    const elapsed = clock.getElapsedTime();
     particles.rotation.y += 0.0002;
     particles.rotation.x += 0.0001;
-    particles.material.opacity = 0.25 + (pointLight.intensity / 80) * 0.25;
+    particles.material.opacity = 0.24 + (pointLight.intensity / 108) * 0.32;
+
+    blocks.forEach((block, i) => {
+      const edge = block.children[0];
+      if (!edge || !edge.material) return;
+      const base = block.userData.id === 'main' ? 0.38 : 0.27;
+      edge.material.opacity = base + edge.userData.hoverBoost + Math.sin(elapsed * 1.4 + i * 0.9) * 0.07;
+    });
 
     // 碰撞推开
     applyRepulsion();
@@ -730,33 +907,100 @@
   const mouse2D = new THREE.Vector2();
   const clickableBlocks = blocks.filter(b => b.userData.url);
   let hoveredBlock = null;
+  let labelHoveredBlock = null;
+
+  clickableBlocks.forEach(block => {
+    const label = labelMap[block.userData.id];
+    if (!label) return;
+    label.classList.add('clickable-label');
+    label.addEventListener('pointerenter', () => {
+      labelHoveredBlock = block;
+      setClickableHover(hoveredBlock, false);
+      setClickableHover(block, true);
+      hoveredBlock = block;
+    });
+    label.addEventListener('pointerleave', () => {
+      if (labelHoveredBlock === block) labelHoveredBlock = null;
+      setClickableHover(block, false);
+      if (hoveredBlock === block) hoveredBlock = null;
+    });
+    label.addEventListener('click', (event) => {
+      event.stopPropagation();
+      window.open(block.userData.url, '_blank', 'noreferrer');
+    });
+  });
+
+  function getClickableBlockAt(clientX, clientY) {
+    let closest = null;
+    let closestScore = Infinity;
+
+    clickableBlocks.forEach(block => {
+      const wp = new THREE.Vector3();
+      block.getWorldPosition(wp);
+      const sp = wp.project(camera);
+      const sx = sp.x * window.innerWidth / 2 + window.innerWidth / 2;
+      const sy = -sp.y * window.innerHeight / 2 + window.innerHeight / 2;
+      const radiusX = Math.max(68, block.userData.w * 58);
+      const radiusY = Math.max(68, block.userData.h * 58);
+      const dx = (clientX - sx) / radiusX;
+      const dy = (clientY - sy) / radiusY;
+      const score = dx * dx + dy * dy;
+
+      if (score <= 1 && score < closestScore) {
+        closest = block;
+        closestScore = score;
+      }
+    });
+
+    return closest;
+  }
 
   document.addEventListener('click', (e) => {
     mouse2D.x = (e.clientX / window.innerWidth) * 2 - 1;
     mouse2D.y = -(e.clientY / window.innerHeight) * 2 + 1;
     raycaster.setFromCamera(mouse2D, camera);
     const hits = raycaster.intersectObjects(clickableBlocks);
-    if (hits.length > 0 && hits[0].object.userData.url) {
-      window.open(hits[0].object.userData.url, '_blank', 'noreferrer');
+    const targetBlock = hits.length > 0 ? hits[0].object : getClickableBlockAt(e.clientX, e.clientY);
+    if (targetBlock && targetBlock.userData.url) {
+      window.open(targetBlock.userData.url, '_blank', 'noreferrer');
     }
   });
 
   // hover发光检测——在animate中调用
+  function setClickableHover(block, active) {
+    if (!block) return;
+    const label = labelMap[block.userData.id];
+    if (label) label.classList.toggle('is-interactive', active);
+
+    const edge = block.children[0];
+    if (edge && edge.material) {
+      edge.userData.hoverBoost = active ? 0.42 : 0;
+      edge.material.color.set(active ? '#ffffff' : '#dff8ff');
+    }
+
+    block.material.emissive.set(active ? '#7ee8ff' : '#0a3958');
+    block.material.emissiveIntensity = active ? 0.78 : 0.08;
+    gsap.to(block.scale, {
+      x: active ? 1.08 : 1,
+      y: active ? 1.08 : 1,
+      z: active ? 1.08 : 1,
+      duration: 0.22,
+      ease: 'power2.out',
+    });
+
+    if (cursorEl) cursorEl.classList.toggle('glow', active);
+  }
+
   function updateHover() {
     const ndc = new THREE.Vector2(mouse.x, mouse.y);
     raycaster.setFromCamera(ndc, camera);
     const hits = raycaster.intersectObjects(clickableBlocks);
-    const hit = hits.length > 0 ? hits[0].object : null;
+    const spatialHit = hits.length > 0 ? hits[0].object : getClickableBlockAt(mouse.sx, mouse.sy);
+    const hit = labelHoveredBlock || spatialHit;
 
     if (hoveredBlock !== hit) {
-      if (hoveredBlock) {
-        hoveredBlock.material.emissive.set('#000000');
-        hoveredBlock.material.emissiveIntensity = 0;
-      }
-      if (hit) {
-        hit.material.emissive.set('#b0e0ff');
-        hit.material.emissiveIntensity = 0.4;
-      }
+      setClickableHover(hoveredBlock, false);
+      setClickableHover(hit, true);
       hoveredBlock = hit;
     }
   }

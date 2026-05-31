@@ -4,7 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="e510566a-454e-48c1-9d7f-242daf57a19a" name="Default Changelist" comment="">
+    <list default="true" id="e510566a-454e-48c1-9d7f-242daf57a19a" name="Default Changelist" comment="feat(canvas): 实现3D画布标签动态定位功能&#10;&#10;- 添加three-canvas样式定义，设置固定定位覆盖全屏&#10;- 移除标签元素的内联样式，改为程序化控制位置&#10;- 修改状态和规划文本布局，支持多行显示&#10;- 实现updateLabels函数，使用Three.js投影计算标签屏幕坐标&#10;- 添加相机矩阵更新和世界坐标转换逻辑&#10;- 实现标签可见性控制，根据投影有效性设置透明度和显示状态&#10;- 更新IDEA工作空间配置，添加自动导入和索引设置">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
     </list>
@@ -19,7 +19,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="v2.0.0" />
+        <entry key="$PROJECT_DIR$" value="v2.0.1" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -41,7 +41,7 @@
     "RunOnceActivity.git.unshallow": "true",
     "RunOnceActivity.typescript.service.memoryLimit.init": "true",
     "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "v2.0.1",
+    "git-widget-placeholder": "v2.0.2",
     "junie.onboarding.icon.badge.shown": "true",
     "kotlin-language-version-configured": "true",
     "node.js.detected.package.eslint": "true",
@@ -74,8 +74,17 @@
       <workItem from="1675338109670" duration="3813000" />
       <workItem from="1764659343883" duration="1000" />
       <workItem from="1780137041096" duration="407000" />
-      <workItem from="1780233632895" duration="2203000" />
+      <workItem from="1780233632895" duration="4273000" />
     </task>
+    <task id="LOCAL-00001" summary="feat(canvas): 实现3D画布标签动态定位功能&#10;&#10;- 添加three-canvas样式定义，设置固定定位覆盖全屏&#10;- 移除标签元素的内联样式，改为程序化控制位置&#10;- 修改状态和规划文本布局，支持多行显示&#10;- 实现updateLabels函数，使用Three.js投影计算标签屏幕坐标&#10;- 添加相机矩阵更新和世界坐标转换逻辑&#10;- 实现标签可见性控制，根据投影有效性设置透明度和显示状态&#10;- 更新IDEA工作空间配置，添加自动导入和索引设置">
+      <option name="closed" value="true" />
+      <created>1780239506516</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1780239506516</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -92,7 +101,7 @@
                   <entry key="branch">
                     <value>
                       <list>
-                        <option value="v2.0.1" />
+                        <option value="v2.0.2" />
                       </list>
                     </value>
                   </entry>
@@ -103,5 +112,10 @@
         </entry>
       </map>
     </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="feat(canvas): 实现3D画布标签动态定位功能&#10;&#10;- 添加three-canvas样式定义，设置固定定位覆盖全屏&#10;- 移除标签元素的内联样式，改为程序化控制位置&#10;- 修改状态和规划文本布局，支持多行显示&#10;- 实现updateLabels函数，使用Three.js投影计算标签屏幕坐标&#10;- 添加相机矩阵更新和世界坐标转换逻辑&#10;- 实现标签可见性控制，根据投影有效性设置透明度和" />
+    <MESSAGE value="feat(canvas): 实现3D画布标签动态定位功能&#10;&#10;- 添加three-canvas样式定义，设置固定定位覆盖全屏&#10;- 移除标签元素的内联样式，改为程序化控制位置&#10;- 修改状态和规划文本布局，支持多行显示&#10;- 实现updateLabels函数，使用Three.js投影计算标签屏幕坐标&#10;- 添加相机矩阵更新和世界坐标转换逻辑&#10;- 实现标签可见性控制，根据投影有效性设置透明度和显示状态&#10;- 更新IDEA工作空间配置，添加自动导入和索引设置" />
+    <option name="LAST_COMMIT_MESSAGE" value="feat(canvas): 实现3D画布标签动态定位功能&#10;&#10;- 添加three-canvas样式定义，设置固定定位覆盖全屏&#10;- 移除标签元素的内联样式，改为程序化控制位置&#10;- 修改状态和规划文本布局，支持多行显示&#10;- 实现updateLabels函数，使用Three.js投影计算标签屏幕坐标&#10;- 添加相机矩阵更新和世界坐标转换逻辑&#10;- 实现标签可见性控制，根据投影有效性设置透明度和显示状态&#10;- 更新IDEA工作空间配置，添加自动导入和索引设置" />
   </component>
 </project>
