@@ -18,16 +18,12 @@
 
   body {
     background:
-      /* 冰裂纹 */
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='400' height='400' filter='url(%23n)' opacity='0.06'/%3E%3C/svg%3E") repeat,
-      /* 冰纹光斑 */
-      radial-gradient(ellipse at 20% 30%, rgba(140,200,240,0.3) 0%, transparent 55%),
-      radial-gradient(ellipse at 70% 25%, rgba(120,185,230,0.2) 0%, transparent 50%),
-      radial-gradient(ellipse at 40% 70%, rgba(160,210,245,0.25) 0%, transparent 55%),
-      radial-gradient(ellipse at 80% 75%, rgba(100,175,225,0.15) 0%, transparent 45%),
-      /* 基底渐变 */
-      linear-gradient(180deg, #d8eaf6 0%, #c5dff2 30%, #d0e5f5 60%, #bdd8ed 100%),
-      #c8e0f2;
+      radial-gradient(ellipse at 20% 30%, rgba(100,180,225,0.4) 0%, transparent 50%),
+      radial-gradient(ellipse at 75% 20%, rgba(70,160,215,0.3) 0%, transparent 55%),
+      radial-gradient(ellipse at 40% 70%, rgba(90,170,220,0.35) 0%, transparent 50%),
+      radial-gradient(ellipse at 85% 80%, rgba(60,150,210,0.25) 0%, transparent 45%),
+      linear-gradient(180deg, #a8d4f0 0%, #8cc4e8 25%, #97ccec 55%, #7eb8dd 100%),
+      #8cc4e8;
     font-family: var(--font);
     min-height: 100vh;
     overflow: hidden;
@@ -35,7 +31,15 @@
     cursor: none;
   }
 
-  #three-canvas {
+  /* 冰裂纹 SVG overlay */
+  .ice-cracks {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: overlay;
+  }
     position: fixed;
     inset: 0;
     z-index: 0;
@@ -197,6 +201,46 @@
 </head>
 <body>
 
+<svg class="ice-cracks" aria-hidden="true" preserveAspectRatio="none">
+  <defs>
+    <filter id="crack-filter" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="5" seed="2" result="noise"/>
+      <feColorMatrix type="saturate" values="0" in="noise" result="gray"/>
+      <feComponentTransfer in="gray" result="lines">
+        <feFuncA type="linear" slope="1.5" intercept="-0.3"/>
+      </feComponentTransfer>
+      <feComposite in="lines" in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="crack-glow">
+      <feGaussianBlur stdDeviation="0.5"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" filter="url(#crack-filter)" opacity="0.3"/>
+  <!-- 大裂纹 -->
+  <g opacity="0.25" stroke="rgba(255,255,255,0.4)" fill="none" stroke-width="1.2" filter="url(#crack-glow)">
+    <path d="M0,120 Q80,140 150,100 T350,80 T600,150"/>
+    <path d="M0,300 Q120,280 200,320 T450,280 T800,350"/>
+    <path d="M80,0 Q70,100 120,180 T100,350 T150,600"/>
+    <path d="M400,0 Q380,80 420,160 T390,300 T430,500"/>
+    <path d="M700,0 Q720,90 680,180 T730,350"/>
+    <path d="M200,200 Q280,190 320,240 T450,220 T550,280 T650,250"/>
+    <path d="M500,350 Q530,400 500,480 T540,600"/>
+    <path d="M280,500 Q320,480 360,520 T420,490 T480,530"/>
+  </g>
+  <!-- 细裂纹分支 -->
+  <g opacity="0.15" stroke="rgba(255,255,255,0.3)" fill="none" stroke-width="0.5">
+    <path d="M150,100 L180,60 L170,30"/>
+    <path d="M350,80 L380,50 L420,40"/>
+    <path d="M200,320 L230,360 L250,400"/>
+    <path d="M450,280 L480,310 L500,350"/>
+    <path d="M120,180 L90,200 L60,190"/>
+    <path d="M420,160 L450,170 L480,140"/>
+    <path d="M320,240 L340,270"/>
+    <path d="M360,520 L380,560"/>
+    <path d="M500,480 L520,510 L510,550"/>
+  </g>
+</svg>
+
 <canvas id="three-canvas"></canvas>
 
 <!-- 文字 overlays -->
@@ -260,8 +304,8 @@
 
   // ---- 场景 ----
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#c8e0f2');
-  scene.fog = new THREE.Fog('#c8e0f2', 10, 40);
+  scene.background = new THREE.Color('#8cc4e8');
+  scene.fog = new THREE.Fog('#8cc4e8', 10, 40);
 
   // ---- 相机 ----
   const camera = new THREE.PerspectiveCamera(
@@ -289,7 +333,7 @@
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#c8e0f2');
+  envScene.background = new THREE.Color('#8cc4e8');
   const envMap = pmrem.fromScene(envScene, 0.04).texture;
   scene.environment = envMap;
 
