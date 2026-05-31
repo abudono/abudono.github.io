@@ -196,7 +196,7 @@
 <!-- 文字 overlays -->
 <div class="block-label" id="label-main">
   <div class="tagline">QUIET BUILD · 2099</div>
-  <h1>游民</h1>
+  <h1>Ren</h1>
   <p>我叫阿布都诺，正在收束噪音、打磨情绪，<br>只留下必要的信号。<br>能在这片海里留下痕迹真是太好了。</p>
 </div>
 
@@ -213,7 +213,7 @@
 <div class="block-label" id="label-tags">
   <div class="side-title">关键词</div>
   <div class="pills">
-    <span class="pill">熬破头</span><span class="pill">能摸鱼</span><span class="pill">不会秃</span>
+    <span class="pill">能摸鱼</span><span class="pill">不会秃</span>
   </div>
 </div>
 
@@ -366,11 +366,11 @@
   const blockDefs = [
     // id,      w,   h,   d,   x,    y,    z,    rotZ,  rotX, rotY
     ['main',    6.2, 4.5, 1.5, -3.8, 1.2, -2.8, -0.15, 0.12, -0.18],
-    ['status',  1.7, 1.7, 0.85, 3.2,  2.8,  0.4,  0.07,  0,    0],
-    ['plan',    1.55,1.55,0.75, 3.6,  1.2,  0.2, -0.05,  0,    0],
-    ['tags',    1.45,1.45,0.7,  3.0,  -0.3, -1.0, 0.10,  0,    0],
-    ['blog',    1.35,1.35,0.65,-3.4,  -2.2, -1.2,-0.06,  0,    0],
-    ['dash',    1.45,1.45,0.7,  0.6,  -2.6, -0.6, 0.04,  0,    0],
+    ['status',  1.6, 1.6, 0.8,  3.5,  3.4,  0.3,  0.07,  0,    0],
+    ['plan',    1.5, 1.5, 0.7,  3.0,  1.6,  0.0, -0.05,  0,    0],
+    ['tags',    1.4, 1.4, 0.65, 3.6, -0.6, -1.2,  0.10,  0,    0],
+    ['blog',    1.35,1.35,0.65,-3.4, -2.2, -1.2,-0.06,  0,    0],
+    ['dash',    1.45,1.45,0.7,  0.6, -2.6, -0.6, 0.04,  0,    0],
   ];
 
   const blocks = [];
@@ -549,6 +549,31 @@
     prismEl.style.opacity = (influence * 0.65).toFixed(2);
   }
 
+  // ---- 碰撞推离 ----
+  function applyRepulsion() {
+    const minDist = 2.2;
+    for (let i = 0; i < blocks.length; i++) {
+      for (let j = i + 1; j < blocks.length; j++) {
+        const a = blocks[i], b = blocks[j];
+        const dx = a.position.x - b.position.x;
+        const dy = a.position.y - b.position.y;
+        const dz = a.position.z - b.position.z;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (dist < minDist && dist > 0.001) {
+          const overlap = minDist - dist;
+          const nx = dx / dist, ny = dy / dist, nz = dz / dist;
+          const strength = overlap * 0.02;
+          a.position.x += nx * strength;
+          a.position.y += ny * strength;
+          a.position.z += nz * strength;
+          b.position.x -= nx * strength;
+          b.position.y -= ny * strength;
+          b.position.z -= nz * strength;
+        }
+      }
+    }
+  }
+
   // ---- 渲染循环 ----
   function animate() {
     requestAnimationFrame(animate);
@@ -575,6 +600,9 @@
     particles.rotation.y += 0.0002;
     particles.rotation.x += 0.0001;
     particles.material.opacity = 0.25 + (pointLight.intensity / 80) * 0.25;
+
+    // 碰撞推开
+    applyRepulsion();
 
     renderer.render(scene, camera);
     updateLabels();
@@ -616,8 +644,10 @@
   tl.call(() => {
     blocks.forEach((b, i) => {
       const t = targetPositions[i];
+      const isMain = b.userData.id === 'main';
+      const amp = isMain ? 0.35 : 0.15;
       gsap.to(b.position, {
-        y: t.y + 0.3, duration: 3.5 + i * 0.6,
+        y: t.y + amp, duration: 3.5 + i * 0.6,
         ease: 'sine.inOut', yoyo: true, repeat: -1,
       });
       gsap.to(b.rotation, {
