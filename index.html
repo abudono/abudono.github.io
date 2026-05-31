@@ -57,9 +57,6 @@
     text-align: center;
     will-change: left, top, opacity;
     transition: opacity 0.15s ease;
-    background: rgba(0,0,0,0.3);
-    padding: 4px 8px;
-    border-radius: 4px;
   }
 
   .block-label .tagline {
@@ -506,20 +503,30 @@
   function updateLabels() {
     const halfW = window.innerWidth / 2;
     const halfH = window.innerHeight / 2;
+    // 确保相机矩阵最新
+    camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
+
     blocks.forEach(block => {
       const el = labelMap[block.userData.id];
       if (!el) return;
+
       const wp = new THREE.Vector3();
       block.getWorldPosition(wp);
-      wp.z += block.userData.d / 2 + 0.15;
-      const sp = wp.clone().project(camera);
-      const sx = (sp.x * halfW) + halfW;
-      const sy = -(sp.y * halfH) + halfH;
-      el.style.left = sx + 'px';
-      el.style.top = sy + 'px';
-      el.style.opacity = '1';
+      // 投影到块前方表面
+      wp.z += block.userData.d * 0.5 + 0.1;
+
+      const sp = wp.project(camera);
+      // 检查投影结果有效性
+      if (!isFinite(sp.x) || !isFinite(sp.y)) return;
+
+      const sx = sp.x * halfW + halfW;
+      const sy = -sp.y * halfH + halfH;
+
+      el.style.left = Math.round(sx) + 'px';
+      el.style.top = Math.round(sy) + 'px';
       el.style.visibility = 'visible';
+      el.style.opacity = '1';
     });
   }
 
