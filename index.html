@@ -501,30 +501,25 @@
   };
 
   function updateLabels() {
-    const halfW = window.innerWidth / 2;
-    const halfH = window.innerHeight / 2;
-    // 确保相机矩阵最新
-    camera.updateProjectionMatrix();
-    camera.updateMatrixWorld();
+    // 调试：先固定所有标签到屏幕可见位置
+    const positions = [
+      { x: 300, y: 200 },  // main
+      { x: window.innerWidth - 200, y: 150 }, // status
+      { x: window.innerWidth - 200, y: 350 }, // plan
+      { x: window.innerWidth - 200, y: 550 }, // tags
+      { x: 200, y: window.innerHeight - 150 }, // blog
+      { x: window.innerWidth/2, y: window.innerHeight - 100 }, // dash
+    ];
+    const ids = ['main', 'status', 'plan', 'tags', 'blog', 'dash'];
 
-    blocks.forEach(block => {
-      const el = labelMap[block.userData.id];
+    ids.forEach((id, i) => {
+      const el = labelMap[id];
       if (!el) return;
-
-      const wp = new THREE.Vector3();
-      block.getWorldPosition(wp);
-
-      const sp = wp.project(camera);
-      // 检查投影结果有效性
-      if (!isFinite(sp.x) || !isFinite(sp.y)) return;
-
-      const sx = sp.x * halfW + halfW;
-      const sy = -sp.y * halfH + halfH;
-
-      el.style.left = sx + 'px';
-      el.style.top = sy + 'px';
-      el.style.visibility = 'visible';
+      el.style.left = positions[i].x + 'px';
+      el.style.top = positions[i].y + 'px';
       el.style.opacity = '1';
+      el.style.display = '';
+      el.style.zIndex = '999';
     });
   }
 
