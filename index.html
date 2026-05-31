@@ -63,8 +63,8 @@
     font-size: 10px;
     letter-spacing: 0.35em;
     margin-bottom: 8px;
-    color: rgba(255,255,255,0.7);
-    text-shadow: 0 0 8px rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.75);
+    text-shadow: 0 0 6px rgba(0,0,0,0.5), 0 0 8px rgba(255,255,255,0.2);
   }
 
   .block-label h1 {
@@ -73,15 +73,15 @@
     letter-spacing: 0.08em;
     line-height: 1.1;
     margin-bottom: 12px;
-    color: rgba(255,255,255,0.85);
-    text-shadow: 0 0 12px rgba(255,255,255,0.3);
+    color: rgba(255,255,255,0.9);
+    text-shadow: 0 0 10px rgba(0,0,0,0.5), 0 0 14px rgba(255,255,255,0.35);
   }
 
   .block-label p {
     font-size: 12px;
     line-height: 1.7;
-    color: rgba(255,255,255,0.7);
-    text-shadow: 0 0 6px rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.75);
+    text-shadow: 0 0 4px rgba(0,0,0,0.5), 0 0 6px rgba(255,255,255,0.15);
   }
 
   .block-label .side-title {
@@ -91,16 +91,16 @@
     text-transform: uppercase;
     font-weight: 400;
     margin-bottom: 5px;
-    color: rgba(255,255,255,0.7);
-    text-shadow: 0 0 6px rgba(255,255,255,0.2);
+    color: rgba(255,255,255,0.8);
+    text-shadow: 0 0 6px rgba(0,0,0,0.5), 0 0 8px rgba(255,255,255,0.3);
   }
 
   .block-label .side-text {
     font-size: 11px;
     line-height: 1.5;
-    color: rgba(255,255,255,0.65);
+    color: rgba(255,255,255,0.75);
     white-space: nowrap;
-    text-shadow: 0 0 4px rgba(255,255,255,0.15);
+    text-shadow: 0 0 4px rgba(0,0,0,0.5), 0 0 6px rgba(255,255,255,0.2);
   }
 
   .block-label .pills {
@@ -503,12 +503,13 @@
   function updateLabels() {
     const halfW = window.innerWidth / 2;
     const halfH = window.innerHeight / 2;
+    camera.updateMatrixWorld();
     blocks.forEach(block => {
       const el = labelMap[block.userData.id];
       if (!el) return;
       const wp = new THREE.Vector3();
       block.getWorldPosition(wp);
-      wp.z += block.userData.d / 2 + 0.08;
+      wp.z += block.userData.d / 2 + 0.15;
       const sp = wp.clone().project(camera);
       const sx = (sp.x * halfW) + halfW;
       const sy = -(sp.y * halfH) + halfH;
