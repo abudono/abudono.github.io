@@ -364,32 +364,32 @@
 
   // ---- 冰块定义 ----
   const blockDefs = [
-    // id,      w,   h,   d,   x,    y,    z,    rot
-    ['main',    5.2, 4.0, 1.3, -2.8, 0.5, -2.2, -0.08],
-    ['status',  1.7, 1.7, 0.85, 3.2,  2.0,  0.4,  0.07],
-    ['plan',    1.55,1.55,0.75, 3.6,  0.3,  0.1, -0.05],
-    ['tags',    1.45,1.45,0.7,  3.0,  -1.1, -1.0, 0.10],
-    ['blog',    1.35,1.35,0.65,-3.4,  -2.2, -1.2,-0.06],
-    ['dash',    1.45,1.45,0.7,  0.6,  -2.6, -0.6, 0.04],
+    // id,      w,   h,   d,   x,    y,    z,    rotZ,  rotX, rotY
+    ['main',    6.2, 4.5, 1.5, -3.8, 1.2, -2.8, -0.15, 0.12, -0.18],
+    ['status',  1.7, 1.7, 0.85, 3.2,  2.8,  0.4,  0.07,  0,    0],
+    ['plan',    1.55,1.55,0.75, 3.6,  1.2,  0.2, -0.05,  0,    0],
+    ['tags',    1.45,1.45,0.7,  3.0,  -0.3, -1.0, 0.10,  0,    0],
+    ['blog',    1.35,1.35,0.65,-3.4,  -2.2, -1.2,-0.06,  0,    0],
+    ['dash',    1.45,1.45,0.7,  0.6,  -2.6, -0.6, 0.04,  0,    0],
   ];
 
   const blocks = [];
 
-  blockDefs.forEach(([id, w, h, d, px, py, pz, rot]) => {
+  blockDefs.forEach(([id, w, h, d, px, py, pz, rotZ, rotX, rotY]) => {
     const r = Math.min(w, h) * 0.12;
     const geo = createRoundedBox(w, h, d, r, 2);
     const mat = iceMaterialBase.clone();
     // 主冰块微调——更厚更蓝
     if (id === 'main') {
-      mat.thickness = 1.8;
-      mat.attenuationColor = new THREE.Color('#3aa0d0');
-      mat.attenuationDistance = 1.5;
-      mat.roughness = 0.08;
+      mat.thickness = 2.0;
+      mat.attenuationColor = new THREE.Color('#30a0d0');
+      mat.attenuationDistance = 1.3;
+      mat.roughness = 0.07;
     }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.position.set(px, py, pz);
-    mesh.rotation.z = rot;
-    mesh.userData = { id, w, h, d, baseX: px, baseY: py, baseZ: pz, baseRotZ: rot,
+    mesh.rotation.set(rotX || 0, rotY || 0, rotZ);
+    mesh.userData = { id, w, h, d, baseX: px, baseY: py, baseZ: pz, baseRotX: rotX || 0, baseRotY: rotY || 0, baseRotZ: rotZ,
       url: id === 'blog' ? 'https://blog.igotu.top/' :
            id === 'dash' ? 'https://dash.igotu.top' : null };
     scene.add(mesh);
@@ -579,6 +579,7 @@
     renderer.render(scene, camera);
     updateLabels();
     updatePrismEdge();
+    updateHover();
   }
 
   // ---- GSAP 入场动画 ----
@@ -627,10 +628,11 @@
     });
   });
 
-  // ---- Raycaster点击 ----
+  // ---- Raycaster点击 + hover发光 ----
   const raycaster = new THREE.Raycaster();
   const mouse2D = new THREE.Vector2();
   const clickableBlocks = blocks.filter(b => b.userData.url);
+  let hoveredBlock = null;
 
   document.addEventListener('click', (e) => {
     mouse2D.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -641,6 +643,26 @@
       window.open(hits[0].object.userData.url, '_blank', 'noreferrer');
     }
   });
+
+  // hover发光检测——在animate中调用
+  function updateHover() {
+    const ndc = new THREE.Vector2(mouse.x, mouse.y);
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(clickableBlocks);
+    const hit = hits.length > 0 ? hits[0].object : null;
+
+    if (hoveredBlock !== hit) {
+      if (hoveredBlock) {
+        hoveredBlock.material.emissive.set('#000000');
+        hoveredBlock.material.emissiveIntensity = 0;
+      }
+      if (hit) {
+        hit.material.emissive.set('#b0e0ff');
+        hit.material.emissiveIntensity = 0.4;
+      }
+      hoveredBlock = hit;
+    }
+  }
 
   // ---- 移动端适配 ----
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
