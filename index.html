@@ -512,10 +512,11 @@
       const sp = wp.clone().project(camera);
       const sx = (sp.x * halfW) + halfW;
       const sy = -(sp.y * halfH) + halfH;
-      const onScreen = sp.z < 1 && Math.abs(sp.x) < 1.3 && Math.abs(sp.y) < 1.3;
+      const onScreen = sp.z < 1.2 && Math.abs(sp.x) < 1.5 && Math.abs(sp.y) < 1.5;
       el.style.left = sx + 'px';
       el.style.top = sy + 'px';
-      el.style.opacity = onScreen ? '1' : '0';
+      el.style.opacity = onScreen ? '1' : '0.3';
+      el.style.display = onScreen ? '' : 'none';
     });
   }
 
