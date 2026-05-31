@@ -404,9 +404,33 @@
       cursorEl.style.left = e.clientX + 'px';
       cursorEl.style.top = e.clientY + 'px';
     }
+    // 光标hover冰块时放大
+    const nearBlock = blocks.some(b => {
+      const wp = new THREE.Vector3(); b.getWorldPosition(wp);
+      const sp = wp.clone().project(camera);
+      const sx = (sp.x * window.innerWidth / 2) + window.innerWidth / 2;
+      const sy = -(sp.y * window.innerHeight / 2) + window.innerHeight / 2;
+      const bw = b.userData.w * 35, bh = b.userData.h * 35;
+      return Math.abs(e.clientX - sx) < bw && Math.abs(e.clientY - sy) < bh;
+    });
+    if (cursorEl) {
+      cursorEl.classList.toggle('glow', nearBlock);
+    }
   });
 
   document.addEventListener('pointerleave', () => {
+    mouse.onScreen = false;
+  });
+
+  // ---- 触摸 ----
+  document.addEventListener('touchmove', (e) => {
+    if (!e.touches.length) return;
+    mouse.tx = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+    mouse.onScreen = true;
+  }, { passive: true });
+
+  document.addEventListener('touchend', () => {
     mouse.onScreen = false;
   });
 
@@ -612,6 +636,28 @@
     if (hits.length > 0 && hits[0].object.userData.url) {
       window.open(hits[0].object.userData.url, '_blank', 'noreferrer');
     }
+  });
+
+  // ---- 移动端适配 ----
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
+  if (isMobile) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    camera.fov = 60;
+    camera.updateProjectionMatrix();
+    blocks.forEach(b => {
+      b.position.x *= 0.7;
+      b.position.y *= 0.7;
+    });
+    blockDefs.forEach(def => {
+      def[4] *= 0.7; // x
+      def[5] *= 0.7; // y
+    });
+  }
+
+  // ---- 页面可见性 ----
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) gsap.globalTimeline.pause();
+    else gsap.globalTimeline.resume();
   });
 
   animate();
