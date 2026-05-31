@@ -287,13 +287,6 @@
   const envMap = pmrem.fromScene(envScene, 0.04).texture;
   scene.environment = envMap;
 
-  // ---- 响应式 ----
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
-
   // ---- 圆角方块几何体 ----
   function createRoundedBox(w, h, d, r, segs) {
     segs = segs || 2;
@@ -549,9 +542,10 @@
     prismEl.style.opacity = (influence * 0.65).toFixed(2);
   }
 
-  // ---- 碰撞推离 ----
+  // ---- 碰撞推离 + 边界约束 ----
   function applyRepulsion() {
     const minDist = 2.2;
+    // 块间碰撞
     for (let i = 0; i < blocks.length; i++) {
       for (let j = i + 1; j < blocks.length; j++) {
         const a = blocks[i], b = blocks[j];
@@ -562,16 +556,37 @@
         if (dist < minDist && dist > 0.001) {
           const overlap = minDist - dist;
           const nx = dx / dist, ny = dy / dist, nz = dz / dist;
-          const strength = overlap * 0.02;
-          a.position.x += nx * strength;
-          a.position.y += ny * strength;
-          a.position.z += nz * strength;
-          b.position.x -= nx * strength;
-          b.position.y -= ny * strength;
-          b.position.z -= nz * strength;
+          const s = overlap * 0.02;
+          a.position.x += nx * s; a.position.y += ny * s; a.position.z += nz * s;
+          b.position.x -= nx * s; b.position.y -= ny * s; b.position.z -= nz * s;
         }
       }
     }
+
+    // 视口边界约束——软推回
+    const vFov = camera.fov * Math.PI / 180;
+    const aspect = window.innerWidth / window.innerHeight;
+    const margin = 0.15; // 边缘留白比例
+
+    blocks.forEach(b => {
+      const zDist = Math.abs(b.position.z - camera.position.z);
+      const halfH = Math.tan(vFov / 2) * zDist;
+      const halfW = halfH * aspect;
+
+      const bw = b.userData.w * 0.5;
+      const bh = b.userData.h * 0.5;
+
+      const minX = -halfW + bw + margin;
+      const maxX =  halfW - bw - margin;
+      const minY = -halfH + bh + margin;
+      const maxY =  halfH - bh - margin;
+
+      const force = 0.03;
+      if (b.position.x < minX) b.position.x += (minX - b.position.x) * force;
+      if (b.position.x > maxX) b.position.x += (maxX - b.position.x) * force;
+      if (b.position.y < minY) b.position.y += (minY - b.position.y) * force;
+      if (b.position.y > maxY) b.position.y += (maxY - b.position.y) * force;
+    });
   }
 
   // ---- 渲染循环 ----
@@ -694,21 +709,49 @@
     }
   }
 
-  // ---- 移动端适配 ----
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 768;
-  if (isMobile) {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
-    camera.fov = 60;
-    camera.updateProjectionMatrix();
-    blocks.forEach(b => {
-      b.position.x *= 0.7;
-      b.position.y *= 0.7;
-    });
-    blockDefs.forEach(def => {
-      def[4] *= 0.7; // x
-      def[5] *= 0.7; // y
-    });
+  // ---- 响应式适配 ----
+  function applyResponsive() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (w < 640) {
+      // 手机
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      camera.fov = 62;
+      camera.position.z = 11;
+      camera.updateProjectionMatrix();
+      const scale = 0.55;
+      blocks.forEach(b => {
+        b.userData.baseX *= scale;
+        b.userData.baseY *= scale;
+        b.position.x *= scale; b.position.y *= scale;
+        // 缩小几何体
+        b.scale.set(0.75, 0.75, 0.75);
+      });
+    } else if (w < 1024) {
+      // 平板
+      camera.fov = 54;
+      camera.position.z = 9.5;
+      camera.updateProjectionMatrix();
+      const scale = 0.8;
+      blocks.forEach(b => {
+        b.userData.baseX *= scale;
+        b.userData.baseY *= scale;
+        b.position.x *= scale; b.position.y *= scale;
+        b.scale.set(0.9, 0.9, 0.9);
+      });
+    }
+    // 桌面保持原样（已在初始化中设置）
   }
+
+  if (window.innerWidth < 1024) {
+    applyResponsive();
+  }
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 
   // ---- 页面可见性 ----
   document.addEventListener('visibilitychange', () => {
