@@ -388,10 +388,8 @@
 </div>
 
 <div class="block-label" id="label-tags">
-  <div class="side-title">关键词</div>
-  <div class="pills">
-    <span class="pill">能摸鱼</span><span class="pill">不会秃</span>
-  </div>
+  <div class="side-title">nebula</div>
+  <div class="side-text">探索星云</div>
 </div>
 
 <div class="block-label" id="label-blog">
@@ -581,7 +579,8 @@
     mesh.rotation.set(rotX || 0, rotY || 0, rotZ);
     mesh.userData = { id, w, h, d, baseX: px, baseY: py, baseZ: pz, baseRotX: rotX || 0, baseRotY: rotY || 0, baseRotZ: rotZ,
       url: id === 'blog' ? 'https://blog.igotu.top/' :
-           id === 'dash' ? 'https://dash.igotu.top' : null };
+           id === 'dash' ? 'https://dash.igotu.top' :
+           id === 'tags' ? 'https://nebula.igotu.top' : null };
 
     const edge = new THREE.LineSegments(
       new THREE.EdgesGeometry(geo, 24),
